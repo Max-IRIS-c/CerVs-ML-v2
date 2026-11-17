@@ -118,7 +118,7 @@ include('../src/language.php');
                 <th><?php echo $mrp->getText('Responsable') ?></th>
                 <th><?php echo $mrp->getText('Co-responsable') ?></th>
                 <th><?php echo $mrp->getText('Cuisinier') ?></th>
-                <th><?php echo $mrp->getText('Infirmier') ?></th>
+                <th><?php echo $mrp->getText('infirmier (ère)') ?></th>
             </tr>
 	    <style>
 		    option
@@ -158,9 +158,9 @@ include('../src/language.php');
                     <textarea cols="100" class="ckeditor" id="editeur" name="editeur" rows="10"></textarea>
                 </tr>
                 <tr>
-                    <td><input type="submit" name="Valider" VALUE="Valider" class="ValiderPetit"></td>
+                    <td><input type="submit" name="Valider" VALUE="<?php echo $mrp->getText('Valider') ?>" class="ValiderPetit"></td>
                     <td>
-                        <input type="submit" name="Ajout" VALUE="Ajout Participant" class="ValiderPetit"></td>
+                        <input type="submit" name="Ajout" VALUE="<?php echo $mrp->getText('Ajout Participant') ?>" class="ValiderPetit"></td>
                     </tr>
 
                 </table>
