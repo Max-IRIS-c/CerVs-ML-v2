@@ -52,7 +52,7 @@ include ('../heade.php');
     <div style="float: right; width: 49%">
         <table class="noMargin" style="border: solid 1px;">
             <tr>
-                <th colspan="4" style="background-color: #98FB98;color: #000000">Intéressé(e) aux cours / activités / services et autre</th>
+                <th colspan="4" style="background-color: #98FB98;color: #000000"><?php echo $mrp->getText("Intéressé(e) aux cours / activités / services et autre") ?></th>
             </tr>
 
                 <tr>
@@ -116,7 +116,7 @@ include ('../heade.php');
                 </td>
             </tr>
             <tr>
-                <th><?php echo $mrp->getText("Donateur la parenthèse"); ?> </th>
+                <th><?php echo $mrp->getText("donateur la parenthèse"); ?> </th>
                 <td><input id="membre4" type="checkbox" name="conDonatLaPar" value="1"></td>
             </tr>
             <tr>
@@ -144,7 +144,7 @@ include ('../heade.php');
                 </td>
             </tr>
             <tr>
-                <th><?php echo $mrp->getText("Donateu") ?>r</th>
+                <th><?php echo $mrp->getText("Donateur") ?>r</th>
                 <td><input type="checkbox" name="conDonateur" value="1"></td>
             </tr>
 
@@ -285,7 +285,7 @@ include ('../heade.php');
                 <th><?php echo $mrp->getText("Association"); ?></th>
                 <td><input type="checkbox" name="conAssociation" value="1"></td>
             <tr>
-                <th><?php echo $mrp->getText("Ami, bienfaiteur"); ?></th>
+                <th><?php echo $mrp->getText("Ami / bienfaiteur"); ?></th>
                 <td><input type="checkbox" name="conInviAmi" value="1"></td>
                 <th><?php echo $mrp->getText("VIP"); ?></th>
                 <td><input type="checkbox" name="conInviVip" value="1"></td>
@@ -323,7 +323,7 @@ include ('../heade.php');
         <table>
             <tr>
                 <td>
-                    <input type="submit" id="submit" value="Valider" class="valider"></td>
+                    <input type="submit" id="submit" value="<?php echo $mrp->getText("Valider") ?>" class="valider"></td>
                 </td>
             </tr>
         </table>

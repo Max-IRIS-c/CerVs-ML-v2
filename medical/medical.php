@@ -195,7 +195,7 @@ echo "<h1>".$mrp->getText("Infos médicales")." ".$mrp->getText("pour") . ' ' . 
                     <table class="noMargin">
                         <tr>
                             <th><?php echo $mrp->getText("Types de handicap") ?></th>
-                            <th><?php echo $mrp->getText(" Degré impotence") ?></th>
+                            <th><?php echo $mrp->getText("Degré impotence") ?></th>
                         </tr>
                         <tr>
                             <td><input style="width: 100%;" disabled
@@ -320,37 +320,37 @@ echo "<h1>".$mrp->getText("Infos médicales")." ".$mrp->getText("pour") . ' ' . 
     <?php if (($auth >= 3) Or ($auth == 1)) { ?>
 
         <form method="post">
-            <input type="submit" value="Edition" name="ModifMedical" class="valider">
+            <input type="submit" value="<?php echo $mrp->getText("Edition") ?>" name="ModifMedical" class="valider">
         </form>
 
     <?php } ?>
 
 </div>
 <div id="medication" style="margin-top: 25px; margin-bottom: 100px; width: 90%; ">  
-    <h1>Médication: <?php echo (isset($row['isMedicated']) && intval($row['isMedicated']) === 1) ? 'Oui' : 'Non'; ?></h1>
+    <h1><?php echo $mrp->getText("Médication") ?>: <?php echo (isset($row['isMedicated']) && intval($row['isMedicated']) === 1) ? $mrp->getText("Oui") : $mrp->getText("Non"); ?></h1>
     <div style="text-align: center;">
         <?php if(intval($row['isMedicated'])){  ?>
         <div style="display: flex; gap: 10px; width:75%; justify-content: center; align-items: center; margin: auto">
             <div>
-                <p>Matin</p> 
+                <p><?php echo $mrp->getText("Matin") ?></p> 
                 <?php CheckBox($row['matin'])?>
             </div>
             <div>
-                <p>Midi</p> 
+                <p><?php echo $mrp->getText("Midi") ?></p> 
                 <?php CheckBox($row['midi'])?>
             </div>
             <div>
-                <p>Soir</p> 
+                <p><?php echo $mrp->getText("Soir") ?></p> 
                 <?php CheckBox($row['soir'])?>
             </div>
             <div>
-                <p>Nuit</p> 
+                <p><?php echo $mrp->getText("Nuit") ?></p> 
                 <?php CheckBox($row['nuit'])?>
             </div>
         </div>     
         <hr style="margin-top: 10px; margin-bottom: 10px; width: 75%;">   
         <div>
-            <p>Habitudes: </p>
+            <p><?php echo $mrp->getText("Habitudes") ?>: </p>
             <textarea name="habitudes" style="width: 60%; height: 15vh;"><?php echo $row['habitudes']; ?></textarea>
         </div>
         <?php } ?>
