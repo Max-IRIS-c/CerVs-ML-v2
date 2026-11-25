@@ -5,105 +5,82 @@ include('../variables.php');
 
 include_once "../src/class/Db.class.php";
 include_once "../src/class/Mrp.class.php";
+
+require '../vendor/autoload.php';
+
+use Spipu\Html2Pdf\Html2Pdf;
+use Spipu\Html2Pdf\Exception\Html2PdfException;
+
 $mrp = new Mrp();
 $bdd = new PDO($dsn, $user, $password);
-$id = $_GET['Id'];
-$contact = $bdd->query("SElect conNom, conPrenom, conId, conDateNaissance FROM tblContact WHERE conId ='$id'");
-$contact = $contact->fetch();
-$infoMedical = $bdd->query("SELECT * FROM tblMedical
- LEFT JOIN tblDegreImpot on medDegre = impId where medConId = '$id'");
+$bdd->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-$infoMedical = $infoMedical->fetch();
-$infoSocial = $bdd->query("SELECT * FROM tblSocial where socConId = '$id'");
-$infoSocial = $infoSocial->fetch();
-$medical = $bdd->query("SElECT * FROM tblMedication WHERE medicConId='$id'");
+/* Id du participant : forcé en entier (évite l'injection SQL) */
+$id = isset($_GET['Id']) ? (int)$_GET['Id'] : 0;
 
-$enfantDe = $bdd->query("SELECT conNom,conPrenom,conAdresse,conTel1,conTel2,conTel3,conNpa,conLocaliter,
-  (select tTelNom from tblSocial INNER JOIN tblContact on socPere = conId
-    INNER JOIN tblTypeTelephone on conTel1T = tTelId WHERE socConId = '$id')as telTyp1,(select tTelNom from tblSocial INNER JOIN tblContact on socPere = conId
-  INNER JOIN tblTypeTelephone on conTel2T = tTelId WHERE socConId = '$id')as telTyp2,(select tTelNom from tblSocial INNER JOIN tblContact on socPere = conId
-  INNER JOIN tblTypeTelephone on conTel3T = tTelId WHERE socConId = '$id')as telTyp3 FROM tblSocial
-  INNER JOIN tblContact on socPere = conId WHERE socConId = '$id'");
-$enfantDe = $enfantDe->fetch();
+/*
+ * Ligne "vide" : toute clé lue renvoie null, sans warning.
+ * Utilisée quand une requête ne renvoie aucun résultat.
+ */
+if (!class_exists('LigneVide')) {
+    class LigneVide implements ArrayAccess
+    {
+        #[\ReturnTypeWillChange] public function offsetExists($k) { return false; }
+        #[\ReturnTypeWillChange] public function offsetGet($k) { return null; }
+        #[\ReturnTypeWillChange] public function offsetSet($k, $v) {}
+        #[\ReturnTypeWillChange] public function offsetUnset($k) {}
+    }
+}
 
-$enfantEtDe = $bdd->query("SELECT conNom,conPrenom,conAdresse,conTel1,conTel2,conTel3,conNpa,conLocaliter,
-  (select tTelNom from tblSocial INNER JOIN tblContact on socMere = conId
-    INNER JOIN tblTypeTelephone on conTel1T = tTelId WHERE socConId = '$id')as telTyp1,(select tTelNom from tblSocial INNER JOIN tblContact on socMere = conId
-  INNER JOIN tblTypeTelephone on conTel2T = tTelId WHERE socConId = '$id')as telTyp2,(select tTelNom from tblSocial INNER JOIN tblContact on socMere = conId
-  INNER JOIN tblTypeTelephone on conTel3T = tTelId WHERE socConId = '$id')as telTyp3 FROM tblSocial
-  INNER JOIN tblContact on socMere = conId WHERE socConId = '$id'");
-$enfantEtDe = $enfantEtDe->fetch();
+/* Exécute une requête préparée avec l'id et renvoie la 1re ligne, ou une LigneVide */
+function ligne(PDO $bdd, $sql, $id)
+{
+    $st = $bdd->prepare($sql);
+    $st->execute([$id]);
+    $row = $st->fetch(PDO::FETCH_BOTH);
+    return $row ?: new LigneVide();
+}
 
-$tuteur = $bdd->query("SELECT conNom,conPrenom,conAdresse,conTel1,conTel2,conTel3,conNpa,conLocaliter,
-  (select tTelNom from tblSocial INNER JOIN tblContact on socTuteur = conId
-    INNER JOIN tblTypeTelephone on conTel1T = tTelId WHERE socConId = '$id')as telTyp1,(select tTelNom from tblSocial INNER JOIN tblContact on socTuteur = conId
-  INNER JOIN tblTypeTelephone on conTel2T = tTelId WHERE socConId = '$id')as telTyp2,(select tTelNom from tblSocial INNER JOIN tblContact on socTuteur = conId
-  INNER JOIN tblTypeTelephone on conTel3T = tTelId WHERE socConId = '$id')as telTyp3 FROM tblSocial
-  INNER JOIN tblContact on socTuteur = conId WHERE socConId = '$id'");
-$tuteur = $tuteur->fetch();
+/*
+ * Contact lié (père, mère, tuteur, médecin...) avec le type de ses 3 téléphones.
+ * $table : tblSocial ou tblMedical
+ * $champ : colonne qui pointe vers tblContact (socPere, medMedecin1...)
+ * $cle   : colonne qui pointe vers le participant (socConId ou medConId)
+ */
+function contactLie(PDO $bdd, $table, $champ, $cle, $id)
+{
+    $sql = "SELECT c.conNom, c.conPrenom, c.conAdresse, c.conTel1, c.conTel2, c.conTel3,
+                   c.conNpa, c.conLocaliter,
+                   t1.tTelNom AS telTyp1, t2.tTelNom AS telTyp2, t3.tTelNom AS telTyp3
+            FROM $table s
+            INNER JOIN tblContact c ON s.$champ = c.conId
+            LEFT JOIN tblTypeTelephone t1 ON c.conTel1T = t1.tTelId
+            LEFT JOIN tblTypeTelephone t2 ON c.conTel2T = t2.tTelId
+            LEFT JOIN tblTypeTelephone t3 ON c.conTel3T = t3.tTelId
+            WHERE s.$cle = ?
+            LIMIT 1";
+    return ligne($bdd, $sql, $id);
+}
 
-$Institution = $bdd->query("SELECT conNom,conPrenom,conAdresse,conTel1,conTel2,conTel3,conNpa,conLocaliter,
-  (select tTelNom from tblSocial INNER JOIN tblContact on socInstitution = conId
-    INNER JOIN tblTypeTelephone on conTel1T = tTelId WHERE socConId = '$id')as telTyp1,(select tTelNom from tblSocial INNER JOIN tblContact on socInstitution = conId
-  INNER JOIN tblTypeTelephone on conTel2T = tTelId WHERE socConId = '$id')as telTyp2,(select tTelNom from tblSocial INNER JOIN tblContact on socInstitution = conId
-  INNER JOIN tblTypeTelephone on conTel3T = tTelId WHERE socConId = '$id')as telTyp3 FROM tblSocial
-  INNER JOIN tblContact on socInstitution = conId WHERE socConId = '$id'");
-$Institution = $Institution->fetch();
+$contact     = ligne($bdd, "SELECT conNom, conPrenom, conId, conDateNaissance FROM tblContact WHERE conId = ?", $id);
+$infoMedical = ligne($bdd, "SELECT * FROM tblMedical LEFT JOIN tblDegreImpot ON medDegre = impId WHERE medConId = ?", $id);
+$infoSocial  = ligne($bdd, "SELECT * FROM tblSocial WHERE socConId = ?", $id);
 
+$enfantDe      = contactLie($bdd, 'tblSocial',  'socPere',          'socConId', $id);
+$enfantEtDe    = contactLie($bdd, 'tblSocial',  'socMere',          'socConId', $id);
+$tuteur        = contactLie($bdd, 'tblSocial',  'socTuteur',        'socConId', $id);
+$Institution   = contactLie($bdd, 'tblSocial',  'socInstitution',   'socConId', $id);
+$urgence       = contactLie($bdd, 'tblSocial',  'socUrgence',       'socConId', $id);
+$medecin1      = contactLie($bdd, 'tblMedical', 'medMedecin1',      'medConId', $id);
+$medecin2      = contactLie($bdd, 'tblMedical', 'medMedecin2',      'medConId', $id);
+$medecin3      = contactLie($bdd, 'tblMedical', 'medMedecin3',      'medConId', $id);
+$caisseMaladie = contactLie($bdd, 'tblMedical', 'medCaisseMaladie', 'medConId', $id);
+$assAccident   = contactLie($bdd, 'tblMedical', 'medAccident',      'medConId', $id);
 
-
-$urgence = $bdd->query("SELECT conNom,conPrenom,conTel1,conTel2,conTel3,
-  (select tTelNom from tblSocial INNER JOIN tblContact on socUrgence = conId
-    INNER JOIN tblTypeTelephone on conTel1T = tTelId WHERE socConId = '$id')as telTyp1,(select tTelNom from tblSocial INNER JOIN tblContact on socUrgence = conId
-  INNER JOIN tblTypeTelephone on conTel2T = tTelId WHERE socConId = '$id')as telTyp2,(select tTelNom from tblSocial INNER JOIN tblContact on socUrgence = conId
-  INNER JOIN tblTypeTelephone on conTel3T = tTelId WHERE socConId = '$id')as telTyp3 FROM tblSocial
-  INNER JOIN tblContact on socUrgence = conId WHERE socConId = '$id'");
-$urgence = $urgence->fetch();
-
-$medecin1 = $bdd->query("SELECT conNom,conPrenom,conAdresse,conTel1,conTel2,conTel3,conNpa,conLocaliter,
-  (select tTelNom from tblMedical INNER JOIN tblContact on medMedecin1 = conId
-    INNER JOIN tblTypeTelephone on conTel1T = tTelId WHERE medConId = '$id')as telTyp1,(select tTelNom from tblMedical INNER JOIN tblContact on medMedecin1 = conId
-  INNER JOIN tblTypeTelephone on conTel2T = tTelId WHERE medConId = '$id')as telTyp2,(select tTelNom from tblMedical INNER JOIN tblContact on medMedecin1 = conId
-  INNER JOIN tblTypeTelephone on conTel3T = tTelId WHERE medConId = '$id')as telTyp3 FROM tblMedical
-  INNER JOIN tblContact on medMedecin1 = conId WHERE medConId = '$id'");
-$medecin1 = $medecin1->fetch();
-
-$medecin2 = $bdd->query("SELECT conNom,conPrenom,conAdresse,conTel1,conTel2,conTel3,conNpa,conLocaliter,
-  (select tTelNom from tblMedical INNER JOIN tblContact on medMedecin2 = conId
-    INNER JOIN tblTypeTelephone on conTel1T = tTelId WHERE medConId = '$id')as telTyp1,(select tTelNom from tblMedical INNER JOIN tblContact on medMedecin2 = conId
-  INNER JOIN tblTypeTelephone on conTel2T = tTelId WHERE medConId = '$id')as telTyp2,(select tTelNom from tblMedical INNER JOIN tblContact on medMedecin2 = conId
-  INNER JOIN tblTypeTelephone on conTel3T = tTelId WHERE medConId = '$id')as telTyp3 FROM tblMedical
-  INNER JOIN tblContact on medMedecin2 = conId WHERE medConId = '$id'");
-$medecin2 = $medecin2->fetch();
-
-$medecin3 = $bdd->query("SELECT conNom,conPrenom,conAdresse,conTel1,conTel2,conTel3,conNpa,conLocaliter,
-  (select tTelNom from tblMedical INNER JOIN tblContact on medMedecin3 = conId
-    INNER JOIN tblTypeTelephone on conTel1T = tTelId WHERE medConId = '$id')as telTyp1,(select tTelNom from tblMedical INNER JOIN tblContact on medMedecin3 = conId
-  INNER JOIN tblTypeTelephone on conTel2T = tTelId WHERE medConId = '$id')as telTyp2,(select tTelNom from tblMedical INNER JOIN tblContact on medMedecin3 = conId
-  INNER JOIN tblTypeTelephone on conTel3T = tTelId WHERE medConId = '$id')as telTyp3 FROM tblMedical
-  INNER JOIN tblContact on medMedecin3 = conId WHERE medConId = '$id'");
-$medecin3 = $medecin3->fetch();
-
-$caisseMaladie = $bdd->query("SELECT conNom,conPrenom,conAdresse,conTel1,conTel2,conTel3,conNpa,conLocaliter,
-  (select tTelNom from tblMedical INNER JOIN tblContact on medCaisseMaladie = conId
-    INNER JOIN tblTypeTelephone on conTel1T = tTelId WHERE medConId = '$id')as telTyp1,(select tTelNom from tblMedical INNER JOIN tblContact on medCaisseMaladie = conId
-  INNER JOIN tblTypeTelephone on conTel2T = tTelId WHERE medConId = '$id')as telTyp2,(select tTelNom from tblMedical INNER JOIN tblContact on medCaisseMaladie = conId
-  INNER JOIN tblTypeTelephone on conTel3T = tTelId WHERE medConId = '$id')as telTyp3 FROM tblMedical
-  INNER JOIN tblContact on medCaisseMaladie = conId WHERE medConId = '$id'");
-$caisseMaladie = $caisseMaladie->fetch();
-
-$assAccident = $bdd->query("SELECT conNom,conPrenom,conAdresse,conTel1,conTel2,conTel3,conNpa,conLocaliter,
-  (select tTelNom from tblMedical INNER JOIN tblContact on medAccident = conId
-    INNER JOIN tblTypeTelephone on conTel1T = tTelId WHERE medConId = '$id')as telTyp1,(select tTelNom from tblMedical INNER JOIN tblContact on medAccident = conId
-  INNER JOIN tblTypeTelephone on conTel2T = tTelId WHERE medConId = '$id')as telTyp2,(select tTelNom from tblMedical INNER JOIN tblContact on medAccident = conId
-  INNER JOIN tblTypeTelephone on conTel3T = tTelId WHERE medConId = '$id')as telTyp3 FROM tblMedical
-  INNER JOIN tblContact on medAccident = conId WHERE medConId = '$id'");
-$assAccident = $assAccident->fetch();
- $marge = "backright='5mm' backtop='20mm' backbottom='5mm'";
-
-$medical = $bdd->query("SELECT * FROM tblMedication2 WHERE fkConId = '$id'");
-$medicalData = $medical->fetch();
-if(!$medicalData){
+$st = $bdd->prepare("SELECT * FROM tblMedication2 WHERE fkConId = ?");
+$st->execute([$id]);
+$medicalData = $st->fetch();
+if (!$medicalData) {
     $medicalData = [
         'idMedication2' => null,
         'isMedicated' => 0,
@@ -115,11 +92,12 @@ if(!$medicalData){
     ];
 }
 
-use Spipu\Html2Pdf\Html2Pdf;
+/* Date de dernière mise à jour (la plus récente entre médical et social) */
+$derniereMaj = ($infoMedical['medMaj'] > $infoSocial['socMaj']) ? $infoMedical['medMaj'] : $infoSocial['socMaj'];
+$derniereMaj = $derniereMaj ? dateToUser($derniereMaj) : '';
 
-ob_start();
-?>
-<?php
+$marge = "backright='5mm' backtop='20mm' backbottom='5mm'";
+
 /*
  * Mise en forme : html2pdf ne coupe les lignes que sur les espaces.
  * pdfTxt() découpe les mots plus longs que $maxChars (adresses mail, URL, numéros collés...)
@@ -135,6 +113,33 @@ if (!function_exists('pdfTxt')) {
         return $nl2br ? nl2br($value) : $value;
     }
 }
+
+if (!function_exists('wrapWithoutCuttingWords')) {
+    function wrapWithoutCuttingWords($text, $maxLength = 20)
+    {
+        $words = explode(' ', (string)$text);
+        $lines = [];
+        $currentLine = '';
+
+        foreach ($words as $word) {
+            if (strlen($currentLine . ' ' . $word) <= $maxLength) {
+                $currentLine .= ($currentLine === '' ? '' : ' ') . $word;
+            } else {
+                $lines[] = $currentLine;
+                $currentLine = $word;
+            }
+        }
+        if ($currentLine !== '') {
+            $lines[] = $currentLine;
+        }
+
+        return implode('<br>', $lines);
+    }
+}
+
+$nomParticipant = pdfTxt($contact['conNom'] . ' ' . $contact['conPrenom'], 40);
+
+ob_start();
 ?>
     <style>
         * {
@@ -155,7 +160,7 @@ if (!function_exists('pdfTxt')) {
             vertical-align: bottom;
             text-align: left;
             color: #00852B;
-            font-size: 9.5px;
+            font-size: 15px;
             font-weight: normal;
             border: none;
         }
@@ -166,7 +171,7 @@ if (!function_exists('pdfTxt')) {
             vertical-align: top;
             text-align: left;
             border: solid 0.2mm #7A7A7A;
-            font-size: 10.5px;
+            font-size: 14px;
             line-height: 1.25;
         }
 
@@ -178,7 +183,7 @@ if (!function_exists('pdfTxt')) {
         td.section {
             background-color: #00AA00;
             color: #FFFFFF;
-            font-size: 13px;
+            font-size: 15px;
             font-weight: bold;
             padding: 1.2mm 2mm;
             border: none;
@@ -222,10 +227,7 @@ if (!function_exists('pdfTxt')) {
                 <tr>
                     <td style="width: 95mm; vertical-align: top"><img style="height: 10mm" src="../img/logo.jpg" alt=""></td>
                     <td style="width: 95mm; text-align: right; vertical-align: middle"><strong><?php echo $mrp->getText("Fiche information Participant") ?></strong><br><?php echo $mrp->getText("Dernière mise à jour") ?>
-                        : <?php  if ($infoMedical['medMaj'] > $infoSocial['socMaj'])
-    {echo dateToUser($infoMedical['medMaj']);}
-else
-    {echo dateToUser($infoSocial['socMaj']);}?>
+                        : <?php echo $derniereMaj ?>
                     </td>
                 </tr>
             </table>
@@ -235,7 +237,7 @@ else
             <tr>
                 <td class="section" style="width: 120mm"><?php echo $mrp->getText("Boissons") ?></td>
                 <td class="nob" style="width: 63mm; text-align: right; vertical-align: middle; padding: 0 0 0 2mm"><strong><?php echo pdfTxt($contact['conNom'] . ' ' . $contact['conPrenom'], 30); ?></strong>
-                    <br>Né(e) le <?php echo dateToUser($contact['conDateNaissance']) ?></td>
+                    <br>Né(e) le <?php echo $contact['conDateNaissance'] ? dateToUser($contact['conDateNaissance']) : '' ?></td>
             </tr>
         </table>
         <table cellspacing="0">
@@ -244,7 +246,6 @@ else
                 <td class="nob" rowspan="8" style="width: 42.4mm; padding: 1.6mm 0 0 4mm; text-align: right">
                     <?php
                     $portrait = "../imgParticipant/$id/portrait.jpg";
-
                     if (file_exists($portrait)) { ?>
                         <img src="../imgParticipant/<?php echo $id; ?>/portrait.jpg" style="max-width: 42mm; max-height: 58mm"> <?php
                     }
@@ -281,7 +282,7 @@ else
         </table>
         <table cellspacing="0">
             <tr>
-                <th><?php echo $mrp->getText("De quelles manières et conseils alimentation"); //echo $mrp->getText("Dans quelle conditions") ?></th>
+                <th><?php echo $mrp->getText("De quelles manières et conseils alimentation") ?></th>
             </tr>
             <tr>
                 <td style="width: 190mm"><?php echo pdfTxt($infoMedical['medAlimCommentair'], 90, true) ?></td>
@@ -320,10 +321,10 @@ else
         </table>
         <table class="check" cellspacing="0" style="margin-top: 1mm">
             <tr>
-                <td style="width: 44.7mm"><?php CheckBoxPDF($medicalData['matin']) ?> <?php echo "matin"; ?></td>
-                <td style="width: 44.7mm"><?php CheckBoxPDF($medicalData['midi']) ?> <?php echo "midi" ?></td>
-                <td style="width: 44.7mm"><?php CheckBoxPDF($medicalData['soir']) ?> <?php echo"soir" ?></td>
-                <td style="width: 44.7mm"><?php CheckBoxPDF($medicalData['nuit']) ?> <?php echo"nuit" ?></td>
+                <td style="width: 44.7mm"><?php CheckBoxPDF($medicalData['matin']) ?> matin</td>
+                <td style="width: 44.7mm"><?php CheckBoxPDF($medicalData['midi']) ?> midi</td>
+                <td style="width: 44.7mm"><?php CheckBoxPDF($medicalData['soir']) ?> soir</td>
+                <td style="width: 44.7mm"><?php CheckBoxPDF($medicalData['nuit']) ?> nuit</td>
             </tr>
         </table>
         <table cellspacing="0">
@@ -356,8 +357,7 @@ else
         </table>
 
         <page_footer>
-            <?php include '../footerPrint.php';?>
-
+            <?php include '../footerPrint.php'; ?>
         </page_footer>
     </page>
 
@@ -366,12 +366,9 @@ else
             <table class="header" cellspacing="0">
                 <tr>
                     <td style="width: 95mm; vertical-align: top"><img style="height: 10mm" src="../img/logo.jpg" alt=""></td>
-                    <td style="width: 95mm; text-align: right; vertical-align: middle"><strong><?php echo $mrp->getText("Fiche information Participant") ?></strong><br><?php echo $mrp->getText(" Dernière mise à jour") ?>
-                        : <?php  if ($infoMedical['medMaj'] > $infoSocial['socMaj'])
-                        {echo dateToUser($infoMedical['medMaj']);}
-                        else
-                        {echo dateToUser($infoSocial['socMaj']);}?><br>
-                        <?php echo pdfTxt($contact['conNom'] . ' ' . $contact['conPrenom'], 40); ?>
+                    <td style="width: 95mm; text-align: right; vertical-align: middle"><strong><?php echo $mrp->getText("Fiche information Participant") ?></strong><br><?php echo $mrp->getText("Dernière mise à jour") ?>
+                        : <?php echo $derniereMaj ?><br>
+                        <?php echo $nomParticipant ?>
                     </td>
                 </tr>
             </table>
@@ -391,76 +388,76 @@ else
             <tr>
                 <th><?php echo $mrp->getText("Enfant de") ?></th>
                 <th><?php echo $mrp->getText("Adresse") ?></th>
-                <th><?php echo pdfTxt($enfantDe['telTyp1'], 15)?></th>
-                <th><?php echo pdfTxt($enfantDe['telTyp2'], 15)?></th>
-                <th><?php echo pdfTxt($enfantDe['telTyp3'], 15)?></th>
+                <th><?php echo pdfTxt($enfantDe['telTyp1'], 15) ?></th>
+                <th><?php echo pdfTxt($enfantDe['telTyp2'], 15) ?></th>
+                <th><?php echo pdfTxt($enfantDe['telTyp3'], 15) ?></th>
             </tr>
             <tr>
-                <td><?php echo pdfTxt($enfantDe[0].' '.$enfantDe[1], 23)?></td>
-                <td><?php echo pdfTxt($enfantDe['conAdresse'], 27).'<br>'.pdfTxt($enfantDe['conNpa'].' '.$enfantDe['conLocaliter'], 27)?></td>
-                <td><?php echo pdfTxt($enfantDe['conTel1'], 15)?></td>
-                <td><?php echo pdfTxt($enfantDe['conTel2'], 15)?></td>
-                <td><?php echo pdfTxt($enfantDe['conTel3'], 15)?></td>
+                <td><?php echo pdfTxt($enfantDe[0] . ' ' . $enfantDe[1], 23) ?></td>
+                <td><?php echo pdfTxt($enfantDe['conAdresse'], 27) . '<br>' . pdfTxt($enfantDe['conNpa'] . ' ' . $enfantDe['conLocaliter'], 27) ?></td>
+                <td><?php echo pdfTxt($enfantDe['conTel1'], 15) ?></td>
+                <td><?php echo pdfTxt($enfantDe['conTel2'], 15) ?></td>
+                <td><?php echo pdfTxt($enfantDe['conTel3'], 15) ?></td>
             </tr>
             <tr>
-                <th><?php echo $mrp->getText("et").' '.$mrp->getText("de") ?></th>
+                <th><?php echo $mrp->getText("et") . ' ' . $mrp->getText("de") ?></th>
                 <th><?php echo $mrp->getText("Adresse") ?></th>
-                <th><?php echo pdfTxt($enfantEtDe['telTyp1'], 15)?></th>
-                <th><?php echo pdfTxt($enfantEtDe['telTyp2'], 15)?></th>
-                <th><?php echo pdfTxt($enfantEtDe['telTyp3'], 15)?></th>
+                <th><?php echo pdfTxt($enfantEtDe['telTyp1'], 15) ?></th>
+                <th><?php echo pdfTxt($enfantEtDe['telTyp2'], 15) ?></th>
+                <th><?php echo pdfTxt($enfantEtDe['telTyp3'], 15) ?></th>
             </tr>
             <tr>
-                <td><?php echo pdfTxt($enfantEtDe[0].' '.$enfantEtDe[1], 23)?></td>
-                <td><?php echo pdfTxt($enfantEtDe['conAdresse'], 27).'<br>'.pdfTxt($enfantEtDe['conNpa'].' '.$enfantEtDe['conLocaliter'], 27)?></td>
-                <td><?php echo pdfTxt($enfantEtDe['conTel1'], 15)?></td>
-                <td><?php echo pdfTxt($enfantEtDe['conTel2'], 15)?></td>
-                <td><?php echo pdfTxt($enfantEtDe['conTel3'], 15)?></td>
+                <td><?php echo pdfTxt($enfantEtDe[0] . ' ' . $enfantEtDe[1], 23) ?></td>
+                <td><?php echo pdfTxt($enfantEtDe['conAdresse'], 27) . '<br>' . pdfTxt($enfantEtDe['conNpa'] . ' ' . $enfantEtDe['conLocaliter'], 27) ?></td>
+                <td><?php echo pdfTxt($enfantEtDe['conTel1'], 15) ?></td>
+                <td><?php echo pdfTxt($enfantEtDe['conTel2'], 15) ?></td>
+                <td><?php echo pdfTxt($enfantEtDe['conTel3'], 15) ?></td>
             </tr>
             <tr>
                 <th><?php echo $mrp->getText("Sous curatelle de") ?></th>
                 <th><?php echo $mrp->getText("Adresse") ?></th>
-                <th><?php echo pdfTxt($tuteur['telTyp1'], 15)?></th>
-                <th><?php echo pdfTxt($tuteur['telTyp2'], 15)?></th>
-                <th><?php echo pdfTxt($tuteur['telTyp3'], 15)?></th>
+                <th><?php echo pdfTxt($tuteur['telTyp1'], 15) ?></th>
+                <th><?php echo pdfTxt($tuteur['telTyp2'], 15) ?></th>
+                <th><?php echo pdfTxt($tuteur['telTyp3'], 15) ?></th>
             </tr>
             <tr>
-                <td><?php echo pdfTxt($tuteur[0].' '.$tuteur[1], 23)?></td>
-                <td><?php echo pdfTxt($tuteur['conAdresse'], 27).'<br>'.pdfTxt($tuteur['conNpa'].' '.$tuteur['conLocaliter'], 27)?></td>
-                <td><?php echo pdfTxt($tuteur['conTel1'], 15)?></td>
-                <td><?php echo pdfTxt($tuteur['conTel2'], 15)?></td>
-                <td><?php echo pdfTxt($tuteur['conTel3'], 15)?></td>
+                <td><?php echo pdfTxt($tuteur[0] . ' ' . $tuteur[1], 23) ?></td>
+                <td><?php echo pdfTxt($tuteur['conAdresse'], 27) . '<br>' . pdfTxt($tuteur['conNpa'] . ' ' . $tuteur['conLocaliter'], 27) ?></td>
+                <td><?php echo pdfTxt($tuteur['conTel1'], 15) ?></td>
+                <td><?php echo pdfTxt($tuteur['conTel2'], 15) ?></td>
+                <td><?php echo pdfTxt($tuteur['conTel3'], 15) ?></td>
             </tr>
             <tr>
                 <th><?php echo $mrp->getText("Dans l'institution") ?></th>
                 <th><?php echo $mrp->getText("Adresse") ?></th>
-                <th><?php echo pdfTxt($Institution['telTyp1'], 15)?></th>
-                <th><?php echo pdfTxt($Institution['telTyp2'], 15)?></th>
-                <th><?php echo pdfTxt($Institution['telTyp3'], 15)?></th>
+                <th><?php echo pdfTxt($Institution['telTyp1'], 15) ?></th>
+                <th><?php echo pdfTxt($Institution['telTyp2'], 15) ?></th>
+                <th><?php echo pdfTxt($Institution['telTyp3'], 15) ?></th>
             </tr>
             <tr>
-                <td><?php echo pdfTxt($Institution[0].' '.$Institution[1], 23)?></td>
-                <td><?php echo pdfTxt($Institution['conAdresse'], 27).'<br>'.pdfTxt($Institution['conNpa'].' '.$Institution['conLocaliter'], 27)?></td>
-                <td><?php echo pdfTxt($Institution['conTel1'], 15)?></td>
-                <td><?php echo pdfTxt($Institution['conTel2'], 15)?></td>
-                <td><?php echo pdfTxt($Institution['conTel3'], 15)?></td>
+                <td><?php echo pdfTxt($Institution[0] . ' ' . $Institution[1], 23) ?></td>
+                <td><?php echo pdfTxt($Institution['conAdresse'], 27) . '<br>' . pdfTxt($Institution['conNpa'] . ' ' . $Institution['conLocaliter'], 27) ?></td>
+                <td><?php echo pdfTxt($Institution['conTel1'], 15) ?></td>
+                <td><?php echo pdfTxt($Institution['conTel2'], 15) ?></td>
+                <td><?php echo pdfTxt($Institution['conTel3'], 15) ?></td>
             </tr>
             <tr>
                 <th colspan="5"><?php echo $mrp->getText("Référent dans l'institution") ?></th>
             </tr>
             <tr>
-                <td colspan="5"><?php echo pdfTxt($infoSocial['socReferentInstitut'], 90)?></td>
+                <td colspan="5"><?php echo pdfTxt($infoSocial['socReferentInstitut'], 90) ?></td>
             </tr>
             <tr>
                 <th colspan="2" class="urgent"><?php echo $mrp->getText("En cas d'urgence, prévenir en priorité") ?></th>
-                <th><?php echo pdfTxt($urgence['telTyp1'], 15)?></th>
-                <th><?php echo pdfTxt($urgence['telTyp2'], 15)?></th>
-                <th><?php echo pdfTxt($urgence['telTyp3'], 15)?></th>
+                <th><?php echo pdfTxt($urgence['telTyp1'], 15) ?></th>
+                <th><?php echo pdfTxt($urgence['telTyp2'], 15) ?></th>
+                <th><?php echo pdfTxt($urgence['telTyp3'], 15) ?></th>
             </tr>
             <tr>
-                <td colspan="2" class="urgent"><?php echo pdfTxt($urgence[0].' '.$urgence[1], 50)?></td>
-                <td><?php echo pdfTxt($urgence['conTel1'], 15)?></td>
-                <td><?php echo pdfTxt($urgence['conTel2'], 15)?></td>
-                <td><?php echo pdfTxt($urgence['conTel3'], 15)?></td>
+                <td colspan="2" class="urgent"><?php echo pdfTxt($urgence[0] . ' ' . $urgence[1], 50) ?></td>
+                <td><?php echo pdfTxt($urgence['conTel1'], 15) ?></td>
+                <td><?php echo pdfTxt($urgence['conTel2'], 15) ?></td>
+                <td><?php echo pdfTxt($urgence['conTel3'], 15) ?></td>
             </tr>
         </table>
 
@@ -478,78 +475,78 @@ else
             <tr>
                 <th><?php echo $mrp->getText("Médecin généraliste") ?></th>
                 <th><?php echo $mrp->getText("Adresse") ?></th>
-                <th><?php echo pdfTxt($medecin1['telTyp1'], 15)?></th>
-                <th><?php echo pdfTxt($medecin1['telTyp2'], 15)?></th>
-                <th><?php echo pdfTxt($medecin1['telTyp3'], 15)?></th>
+                <th><?php echo pdfTxt($medecin1['telTyp1'], 15) ?></th>
+                <th><?php echo pdfTxt($medecin1['telTyp2'], 15) ?></th>
+                <th><?php echo pdfTxt($medecin1['telTyp3'], 15) ?></th>
             </tr>
             <tr>
-                <td><?php echo pdfTxt($medecin1[0].' '.$medecin1[1], 23)?></td>
-                <td><?php echo pdfTxt($medecin1['conAdresse'], 27).'<br>'.pdfTxt($medecin1['conNpa'].' '.$medecin1['conLocaliter'], 27)?></td>
-                <td><?php echo pdfTxt($medecin1['conTel1'], 15)?></td>
-                <td><?php echo pdfTxt($medecin1['conTel2'], 15)?></td>
-                <td><?php echo pdfTxt($medecin1['conTel3'], 15)?></td>
+                <td><?php echo pdfTxt($medecin1[0] . ' ' . $medecin1[1], 23) ?></td>
+                <td><?php echo pdfTxt($medecin1['conAdresse'], 27) . '<br>' . pdfTxt($medecin1['conNpa'] . ' ' . $medecin1['conLocaliter'], 27) ?></td>
+                <td><?php echo pdfTxt($medecin1['conTel1'], 15) ?></td>
+                <td><?php echo pdfTxt($medecin1['conTel2'], 15) ?></td>
+                <td><?php echo pdfTxt($medecin1['conTel3'], 15) ?></td>
             </tr>
             <tr>
                 <th><?php echo $mrp->getText("Médecin, spécialiste") ?> 1</th>
-                <th>Adresse</th>
-                <th><?php echo pdfTxt($medecin2['telTyp1'], 15)?></th>
-                <th><?php echo pdfTxt($medecin2['telTyp2'], 15)?></th>
-                <th><?php echo pdfTxt($medecin2['telTyp3'], 15)?></th>
+                <th><?php echo $mrp->getText("Adresse") ?></th>
+                <th><?php echo pdfTxt($medecin2['telTyp1'], 15) ?></th>
+                <th><?php echo pdfTxt($medecin2['telTyp2'], 15) ?></th>
+                <th><?php echo pdfTxt($medecin2['telTyp3'], 15) ?></th>
             </tr>
             <tr>
-                <td><?php echo pdfTxt($medecin2[0].' '.$medecin2[1], 23)?></td>
-                <td><?php echo pdfTxt($medecin2['conAdresse'], 27).'<br>'.pdfTxt($medecin2['conNpa'].' '.$medecin2['conLocaliter'], 27)?></td>
-                <td><?php echo pdfTxt($medecin2['conTel1'], 15)?></td>
-                <td><?php echo pdfTxt($medecin2['conTel2'], 15)?></td>
-                <td><?php echo pdfTxt($medecin2['conTel3'], 15)?></td>
+                <td><?php echo pdfTxt($medecin2[0] . ' ' . $medecin2[1], 23) ?></td>
+                <td><?php echo pdfTxt($medecin2['conAdresse'], 27) . '<br>' . pdfTxt($medecin2['conNpa'] . ' ' . $medecin2['conLocaliter'], 27) ?></td>
+                <td><?php echo pdfTxt($medecin2['conTel1'], 15) ?></td>
+                <td><?php echo pdfTxt($medecin2['conTel2'], 15) ?></td>
+                <td><?php echo pdfTxt($medecin2['conTel3'], 15) ?></td>
             </tr>
             <tr>
                 <th><?php echo $mrp->getText("Médecin, spécialiste") ?> 2</th>
-                <th>Adresse</th>
-                <th><?php echo pdfTxt($medecin3['telTyp1'], 15)?></th>
-                <th><?php echo pdfTxt($medecin3['telTyp2'], 15)?></th>
-                <th><?php echo pdfTxt($medecin3['telTyp3'], 15)?></th>
+                <th><?php echo $mrp->getText("Adresse") ?></th>
+                <th><?php echo pdfTxt($medecin3['telTyp1'], 15) ?></th>
+                <th><?php echo pdfTxt($medecin3['telTyp2'], 15) ?></th>
+                <th><?php echo pdfTxt($medecin3['telTyp3'], 15) ?></th>
             </tr>
             <tr>
-                <td><?php echo pdfTxt($medecin3[0].' '.$medecin3[1], 23)?></td>
-                <td><?php echo pdfTxt($medecin3['conAdresse'], 27).'<br>'.pdfTxt($medecin3['conNpa'].' '.$medecin3['conLocaliter'], 27)?></td>
-                <td><?php echo pdfTxt($medecin3['conTel1'], 15)?></td>
-                <td><?php echo pdfTxt($medecin3['conTel2'], 15)?></td>
-                <td><?php echo pdfTxt($medecin3['conTel3'], 15)?></td>
+                <td><?php echo pdfTxt($medecin3[0] . ' ' . $medecin3[1], 23) ?></td>
+                <td><?php echo pdfTxt($medecin3['conAdresse'], 27) . '<br>' . pdfTxt($medecin3['conNpa'] . ' ' . $medecin3['conLocaliter'], 27) ?></td>
+                <td><?php echo pdfTxt($medecin3['conTel1'], 15) ?></td>
+                <td><?php echo pdfTxt($medecin3['conTel2'], 15) ?></td>
+                <td><?php echo pdfTxt($medecin3['conTel3'], 15) ?></td>
             </tr>
             <tr>
                 <th><?php echo $mrp->getText("Caisse maladie") ?></th>
                 <th><?php echo $mrp->getText("Adresse") ?></th>
-                <th><?php echo pdfTxt($caisseMaladie['telTyp1'], 15)?></th>
-                <th><?php echo pdfTxt($caisseMaladie['telTyp2'], 15)?></th>
-                <th><?php echo pdfTxt($caisseMaladie['telTyp3'], 15)?></th>
+                <th><?php echo pdfTxt($caisseMaladie['telTyp1'], 15) ?></th>
+                <th><?php echo pdfTxt($caisseMaladie['telTyp2'], 15) ?></th>
+                <th><?php echo pdfTxt($caisseMaladie['telTyp3'], 15) ?></th>
             </tr>
             <tr>
-                <td><?php echo pdfTxt($caisseMaladie[0].' '.$caisseMaladie[1], 23)?></td>
-                <td><?php echo pdfTxt($caisseMaladie['conAdresse'], 27).'<br>'.pdfTxt($caisseMaladie['conNpa'].' '.$caisseMaladie['conLocaliter'], 27)?></td>
-                <td><?php echo pdfTxt($caisseMaladie['conTel1'], 15)?></td>
-                <td><?php echo pdfTxt($caisseMaladie['conTel2'], 15)?></td>
-                <td><?php echo pdfTxt($caisseMaladie['conTel3'], 15)?></td>
+                <td><?php echo pdfTxt($caisseMaladie[0] . ' ' . $caisseMaladie[1], 23) ?></td>
+                <td><?php echo pdfTxt($caisseMaladie['conAdresse'], 27) . '<br>' . pdfTxt($caisseMaladie['conNpa'] . ' ' . $caisseMaladie['conLocaliter'], 27) ?></td>
+                <td><?php echo pdfTxt($caisseMaladie['conTel1'], 15) ?></td>
+                <td><?php echo pdfTxt($caisseMaladie['conTel2'], 15) ?></td>
+                <td><?php echo pdfTxt($caisseMaladie['conTel3'], 15) ?></td>
             </tr>
             <tr>
                 <th colspan="2"><?php echo $mrp->getText("N° d'assuré caisse maladie") ?></th>
                 <th colspan="3"></th>
             </tr>
             <tr>
-                <td colspan="2"><?php echo pdfTxt($infoMedical['medNoAssure'], 50)?></td>
+                <td colspan="2"><?php echo pdfTxt($infoMedical['medNoAssure'], 50) ?></td>
                 <td colspan="3" class="nob"></td>
             </tr>
             <tr>
                 <th colspan="2"><?php echo $mrp->getText("Assurance accident") ?></th>
-                <th><?php echo pdfTxt($assAccident['telTyp1'], 15)?></th>
-                <th><?php echo pdfTxt($assAccident['telTyp2'], 15)?></th>
-                <th><?php echo pdfTxt($assAccident['telTyp3'], 15)?></th>
+                <th><?php echo pdfTxt($assAccident['telTyp1'], 15) ?></th>
+                <th><?php echo pdfTxt($assAccident['telTyp2'], 15) ?></th>
+                <th><?php echo pdfTxt($assAccident['telTyp3'], 15) ?></th>
             </tr>
             <tr>
-                <td colspan="2"><?php echo pdfTxt($assAccident[0].' '.$assAccident[1], 50)?></td>
-                <td><?php echo pdfTxt($assAccident['conTel1'], 15)?></td>
-                <td><?php echo pdfTxt($assAccident['conTel2'], 15)?></td>
-                <td><?php echo pdfTxt($assAccident['conTel3'], 15)?></td>
+                <td colspan="2"><?php echo pdfTxt($assAccident[0] . ' ' . $assAccident[1], 50) ?></td>
+                <td><?php echo pdfTxt($assAccident['conTel1'], 15) ?></td>
+                <td><?php echo pdfTxt($assAccident['conTel2'], 15) ?></td>
+                <td><?php echo pdfTxt($assAccident['conTel3'], 15) ?></td>
             </tr>
         </table>
 
@@ -573,29 +570,10 @@ else
                 <td class="badge" style="width: 30mm; text-align: center"><?php echo formatTextOfListeDeroulante4($infoSocial['socPublication'], 0); ?></td>
             </tr>
         </table>
-        <?php function wrapWithoutCuttingWords($text, $maxLength = 20) {
-                $words = explode(' ', $text);
-                $lines = [];
-                $currentLine = '';
 
-                foreach ($words as $word) {
-                    if (strlen($currentLine . ' ' . $word) <= $maxLength) {
-                        $currentLine .= ($currentLine === '' ? '' : ' ') . $word;
-                    } else {
-                        $lines[] = $currentLine;
-                        $currentLine = $word;
-                    }
-                }
-                if ($currentLine !== '') {
-                    $lines[] = $currentLine;
-                }
-
-                return implode('<br>', $lines);
-            } ?>
-         <page_footer>
-             <?php include '../footerPrint.php';?>
-
-         </page_footer>
+        <page_footer>
+            <?php include '../footerPrint.php'; ?>
+        </page_footer>
     </page>
 
     <page <?php echo $marge ?>> <!-- page 3 -->
@@ -604,11 +582,8 @@ else
                 <tr>
                     <td style="width: 95mm; vertical-align: top"><img style="height: 10mm" src="../img/logo.jpg" alt=""></td>
                     <td style="width: 95mm; text-align: right; vertical-align: middle"><strong>Fiche information Participant</strong><br>Dernière mise à jour
-                        : <?php  if ($infoMedical['medMaj'] > $infoSocial['socMaj'])
-                        {echo dateToUser($infoMedical['medMaj']);}
-                        else
-                        {echo dateToUser($infoSocial['socMaj']);}?><br>
-                        <?php echo pdfTxt($contact['conNom'] . ' ' . $contact['conPrenom'], 40); ?>
+                        : <?php echo $derniereMaj ?><br>
+                        <?php echo $nomParticipant ?>
                     </td>
                 </tr>
             </table>
@@ -627,28 +602,28 @@ else
             <tr>
                 <td colspan="2" style="width: 190mm"><?php echo pdfTxt($infoSocial['socExpresssion'], 90, true) ?></td>
             </tr>
-            <!-------- Activités peu appréciées, phobies -------------------->
+            <!-- Activités peu appréciées, phobies -->
             <tr>
                 <th colspan="2"><?php echo $mrp->getText("Activités peu appréciées, phobies") ?></th>
             </tr>
             <tr>
                 <td colspan="2" style="width: 190mm"><?php echo pdfTxt($infoSocial['socAimePas'], 90, true) ?></td>
             </tr>
-            <!-------- Passion loisirs -------------------->
+            <!-- Passion loisirs -->
             <tr>
                 <th colspan="2"><?php echo $mrp->getText("Passion loisirs") ?></th>
             </tr>
             <tr>
                 <td colspan="2" style="width: 190mm"><?php echo pdfTxt($infoSocial['socPassions'], 90, true) ?></td>
             </tr>
-            <!-------- Amis -------------------->
+            <!-- Amis -->
             <tr>
                 <th colspan="2"><?php echo $mrp->getText("Amis") ?></th>
             </tr>
             <tr>
                 <td colspan="2" style="width: 190mm"><?php echo pdfTxt($infoSocial['socAmis'], 90, true) ?></td>
             </tr>
-            <!----------------------- Comportement et attitude ----------------------------->
+            <!-- Comportement et attitude -->
             <tr>
                 <th colspan="2"><?php echo $mrp->getText("Comportement et attitude") ?></th>
             </tr>
@@ -694,7 +669,7 @@ else
         </table>
         <table cellspacing="0">
             <tr>
-                <th><?php echo $mrp->getText("Technique transferts et déplacements"); //$mrp->getText("pour les longs déplacements, commentaires mobilité") ?></th>
+                <th><?php echo $mrp->getText("Technique transferts et déplacements") ?></th>
             </tr>
             <tr>
                 <td style="width: 190mm"><?php echo pdfTxt($infoSocial['socDeplacement'], 90, true) ?></td>
@@ -723,8 +698,7 @@ else
         </table>
 
         <page_footer>
-            <?php include '../footerPrint.php';?>
-
+            <?php include '../footerPrint.php'; ?>
         </page_footer>
     </page>
 
@@ -734,11 +708,8 @@ else
                 <tr>
                     <td style="width: 95mm; vertical-align: top"><img style="height: 10mm" src="../img/logo.jpg" alt=""></td>
                     <td style="width: 95mm; text-align: right; vertical-align: middle"><strong>Fiche information Participant</strong><br>Dernière mise à jour
-                        : <?php  if ($infoMedical['medMaj'] > $infoSocial['socMaj'])
-                        {echo dateToUser($infoMedical['medMaj']);}
-                        else
-                        {echo dateToUser($infoSocial['socMaj']);}?><br>
-                        <?php echo pdfTxt($contact['conNom'] . ' ' . $contact['conPrenom'], 40); ?>
+                        : <?php echo $derniereMaj ?><br>
+                        <?php echo $nomParticipant ?>
                     </td>
                 </tr>
             </table>
@@ -799,7 +770,7 @@ else
                     <table cellspacing="0">
                         <tr>
                             <td style="width: 26mm; vertical-align: middle"><?php echo $mrp->getText("Drap spécial"); ?></td>
-                            <td class="badge" style="width: 13.3mm; text-align: center; vertical-align: middle"><?php echo formatTextOfListeDeroulante4($infoSocial['socdrapspec'], 0); //CheckBoxPDF($infoSocial['socdrapspec']) ?></td>
+                            <td class="badge" style="width: 13.3mm; text-align: center; vertical-align: middle"><?php echo formatTextOfListeDeroulante4($infoSocial['socdrapspec'], 0); ?></td>
                             <td style="width: 26mm; vertical-align: middle"><?php echo $mrp->getText("Grenouillère"); ?></td>
                             <td class="badge" style="width: 13.3mm; text-align: center; vertical-align: middle"><?php echo formatTextOfListeDeroulante4($infoSocial['socgilet'], 0); ?></td>
                         </tr>
@@ -831,50 +802,31 @@ else
                 <th style="width: 92mm"><?php echo $mrp->getText("Illustration position nuit") ?></th>
             </tr>
             <tr>
-                <td style="height: 66mm; width: 92.4mm; text-align: center; vertical-align: middle"> <?php
-                    $portrait = "../imgParticipant/$id/pja.jpg";
-
-                    if (file_exists($portrait)) { ?>
-
-                        <img src="../imgParticipant/<?php echo $id; ?>/pja.jpg" style="max-width: 88mm; max-height: 64mm"> <?php
+                <td style="height: 66mm; width: 92.4mm; text-align: center; vertical-align: middle"><?php
+                    if (file_exists("../imgParticipant/$id/pja.jpg")) { ?>
+                        <img src="../imgParticipant/<?php echo $id; ?>/pja.jpg" style="max-width: 88mm; max-height: 64mm"><?php
                     }
-
-                    ?></td>
+                ?></td>
                 <td class="nob" style="width: 1mm; padding: 0"></td>
-                <td style="height: 66mm; width: 92.4mm; text-align: center; vertical-align: middle"> <?php
-                    $portrait = "../imgParticipant/$id/pna.jpg";
-
-                    if (file_exists($portrait)) { ?>
-
-                        <img src="../imgParticipant/<?php echo $id; ?>/pna.jpg" style="max-width: 88mm; max-height: 64mm"> <?php
+                <td style="height: 66mm; width: 92.4mm; text-align: center; vertical-align: middle"><?php
+                    if (file_exists("../imgParticipant/$id/pna.jpg")) { ?>
+                        <img src="../imgParticipant/<?php echo $id; ?>/pna.jpg" style="max-width: 88mm; max-height: 64mm"><?php
                     }
-
-                    ?></td>
+                ?></td>
             </tr>
         </table>
-
         <page_footer>
-            <?php include '../footerPrint.php';?>
-
+            <?php include '../footerPrint.php'; ?>
         </page_footer>
     </page>
-
-
 <?php
+$content = ob_get_clean();
 
 try {
-    
-    require _('../vendor/autoload.php');
-    $family = 'coucou';
-    $style = 'regular';
-    $file = '../vendor/tecnickcom/tcpdf/fonts/helvetica.php';
-    $pdf = new HTML2PDF('P', 'A4', 'fr');
+    $pdf = new Html2Pdf('P', 'A4', 'fr');
     $pdf->pdf->SetDisplayMode('fullwidth', 'tworight');
-	$content = ob_get_clean();
     $pdf->writeHTML($content);
-    $pdf->addFont($family, $style, $file);
-	ob_get_clean();
     $pdf->output('ficheInfoParticipant.pdf');
-} catch (\Spipu\Html2Pdf\Exception\Html2PdfException $e){
-   die($e);
-};
+} catch (Html2PdfException $e) {
+    die($e->getMessage());
+}
