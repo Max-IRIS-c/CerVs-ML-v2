@@ -179,11 +179,14 @@ doub.conNom as doubN, doub.conPrenom as doubP FROM tblParticipants
 
 					</td>
 					<td style="text-align: right;width:95mm;  border: 0; vertical-align: middle"> <?php
-							
-							$Date1 = formaterDateFr($desActivite['actDebut']);
+							if(formaterDateFr($desActivite['actDebut'], 'm' === formaterDateFr($desActivite['actFin'], 'm'))){		
+								$Date1 = formaterDateFr($desActivite['actDebut'], 'd');
+							}else{
+								$Date1 = formaterDateFr($desActivite['actDebut']);		
+							}
 							$Date2 = formaterDateFr($desActivite['actFin']);
-							$format1 = ("%d");
-							$format2 = ("%d %B %G");
+							//$format1 = ("%d");
+							//$format2 = ("%d %B %G");
 							
 							if ($Date1 != $Date2) {
 								

@@ -56,14 +56,17 @@ LEFT JOIN tblContact as doublure on tblParticipants.conIdD = doublure.conId
         <td></td>
         <th><?php echo $mrp->getText("Date"); ?></th>
         <td><?php
-            $dateDebut = new DateTime($activite['actDebut']);
-            $dateFin = new DateTime($activite['actFin']);
-
-            if ($dateDebut != $dateFin) {
-                echo $dateDebut->format('d') . ' au ' . formaterDateFr($activite['actFin']);
-            } else {
-                // Ex: "10 janvier 2026"
+            $dateDebut = new DateTime($activite['actDebut']);       
+            $dateFin = new DateTime($activite['actFin']);       
+            if ($dateDebut === $dateFin) {              
+                // Ex: "10 janvier 2026"                    
                 echo formaterDateFr($activite['actDebut']);
+            } else {
+                if(formaterDateFr($activite['actDebut'], 'm') === formaterDateFr($activite['actFin'], 'm')){
+                    echo formaterDateFr($activite['actDebut'], 'd') . ' au ' . formaterDateFr($activite['actFin']);
+                }else{
+                    echo formaterDateFr($activite['actDebut']) . ' au ' . formaterDateFr($activite['actFin']);
+                }
             }
         ?></td>
         <?php /* <td><?php
