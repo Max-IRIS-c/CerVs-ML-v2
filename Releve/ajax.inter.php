@@ -1,6 +1,8 @@
 <?php
 include "../variables.php";
+require ('../src/class/Mrp.class.php');
 
+$mrp = new Mrp();
 $searchedParam = $_GET['searchedParam'] ?? '';
 $contact = [];
 $intervenant = null;
@@ -17,7 +19,7 @@ if (isset($_GET['statu'])) {
     $intStat = $_GET['statu'];
 } else {
     $intStat = "aloIntA";
-    $compatibilite = 'habituel';
+    $compatibilite = $mrp->getText('habituel');
 }
 
 // si le statu est égale à "Recherche" les informations sont caché et une liste déroutante est affichée
@@ -33,21 +35,17 @@ if (($_GET['statu'] ?? '') != 'autres') {
         $intervenantReq = $intervenantReq->fetch();
         $intervenant = $intervenantReq[$status] ?? null;
         if (!$intervenant){
-            $textItervenant = "L'intervenant $compatibilite n'a pas encore été défini";
+            $textItervenant = $mrp->getText('L intervenant').' '.$compatibilite.' '.$mrp->getText('n a pas encore été défini');
         }
         else
         {
             $contact = $bdd->query("SELECT * FROM tblContact WHERE conId='$intervenant'");
             $contact = $contact->fetch() ?: [];
-            $textItervenant= 'Info concernant l\'intervenant'.' '.$compatibilite.' '. ($contact['conNom'] ?? '') . ' ' . ($contact['conPrenom'] ?? '');
+            $textItervenant= $mrp->getText('Info concernant l intervenant').' '.$compatibilite.' '. ($contact['conNom'] ?? '') . ' ' . ($contact['conPrenom'] ?? '');
         }
     }catch(Exception $e){
         $textItervenant = '...';
     }
-
-
-
-
     $diponibiliter1 = $diponibiliter2 = $diponibiliter3 = $infoGeneral = [];
     if ($intervenant) {
         $diponibiliter1 = $bdd->query("SELECT regNom FROM tblDiponibiliter
@@ -74,7 +72,7 @@ if (($_GET['statu'] ?? '') != 'autres') {
     
         <table style="margin-bottom: 10px;padding-bottom: 0px;" class="affichage">
             <tr>
-                <th colspan="2"> Coordonnées</th>
+                <th colspan="2"> <?php echo $mrp->getText('Coordonnées') ?></th>
             </tr>
             <tr>
                 <td>e-mail:</td>
@@ -85,20 +83,20 @@ if (($_GET['statu'] ?? '') != 'autres') {
                 <td><?php echo $contact['conNathl'] ?? ''; ?></td>
             </tr>
             <tr>
-                <td>Tel. privé</td>
+                <td><?php echo $mrp->getText('Tel. privé') ?></td>
                 <td><?php echo $contact['conTelPriver'] ?? ''; ?></td>
             </tr>
             <tr>
-                <td>Tel. professionnel</td>
+                <td><?php echo $mrp->getText('Tel. professionnel') ?></td>
                 <td><?php echo $contact['conTelProf'] ?? ''; ?></td>
             </tr>
 
         </table>
         <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
             <tr>
-                <th style="width: 80px;"> Région</th>
-                <th> Profil, expériences et compétences</th>
-                <th>Commentaires</th>
+                <th style="width: 80px;"> <?php echo $mrp->getText('Région') ?></th>
+                <th> <?php echo $mrp->getText('Profil expériences et compétences') ?></th>
+                <th><?php echo $mrp->getText('Commentaires') ?></th>
             </tr>
             <tr>
                 <!-- Région -->
@@ -192,7 +190,7 @@ if (($_GET['statu'] ?? '') != 'autres') {
     <form>
     <table style="padding-bottom:0px; ">
         <tr>
-            <th> Zone d'intervention</th>
+            <th> <?php echo $mrp->getText('Zone d\'intervention') ?></th>
 
         </tr>
         <tr>

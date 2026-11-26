@@ -29,7 +29,7 @@ if(isset($_GET['inter']) AND $_GET['inter'] !="N/A" )
 {
     ?>
         <div id="infoIntervenant">
-        <h1> Info concernant l'intervenant <?php echo $contact['conNom'] . ' ' . $contact['conPrenom']; ?>  </h1>
+        <h1><?php echo $mrp->getText('Info concernant l intervenant') ?> <?php echo $contact['conNom'] . ' ' . $contact['conPrenom']; ?>  </h1>
         <table style="margin-bottom: 10px; padding-bottom: 0;">
             <tr>
                 <th colspan="2"> cordonnée</th>

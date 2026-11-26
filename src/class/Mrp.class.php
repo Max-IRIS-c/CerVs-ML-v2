@@ -1,5 +1,6 @@
 <?php
 	require('../inc/config-mrp.php');
+	require_once('../src/class/Db.class.php');
 /**
  *
  * Pseudo Classe utilitaire permettant de gérer la session et les autres fonctions utiles

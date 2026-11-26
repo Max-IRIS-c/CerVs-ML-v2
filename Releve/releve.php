@@ -86,26 +86,26 @@ if(isset($_POST['Valider'])){
 ?>
 <nav>
     <ul>
-        <li><?php echo '<a href="beneficiaire.php?searchedParam='.$searchedParam.'"> Retour aux bénéficiaires</a>';?></li>
-        <li><?php echo '<a href="../Adresse/detContacte.php?conId='.$id.'&searchedParam='.$searchedParam.'">Détail contact</a>';?></li>
-        <li><?php echo '<a href="listeIntervention.php?Id='.$id.'&searchedParam='.$searchedParam.'"> Interventions effectuées </a>';?></li>
-        <li><?php echo '<a href="printPlanif.php?Id='.$id.'&searchedParam='.$searchedParam.'" target="_blank"> Interventions planifiées </a>';?></li>
-        <li><?php echo '<a href="releveInfos.php?fkContact='.$id.'&searchedParam='.$searchedParam.'">Informations</a>'; ?></li>
+        <li><?php echo '<a href="beneficiaire.php?searchedParam='.$searchedParam.'"> '.$mrp->getText('Retour aux bénéficiaires').'</a>';?></li>
+        <li><?php echo '<a href="../Adresse/detContacte.php?conId='.$id.'&searchedParam='.$searchedParam.'">'.$mrp->getText('Détail contact').'</a>';?></li>
+        <li><?php echo '<a href="listeIntervention.php?Id='.$id.'&searchedParam='.$searchedParam.'"> '.$mrp->getText('Interventions effectuées').' </a>';?></li>
+        <li><?php echo '<a href="printPlanif.php?Id='.$id.'&searchedParam='.$searchedParam.'" target="_blank">'.$mrp->getText('Interventions planifiées') ?> </a></li>
+        <li><?php echo '<a href="releveInfos.php?fkContact='.$id.'&searchedParam='.$searchedParam.'">'.$mrp->getText('Informations').'</a>'; ?></li>
     </ul>
 </nav>
 
-<h1>Intervenant(s) pour: <?php echo $contact['conNom']. ' '.$contact['conPrenom'].', '.$contact['conLocaliter']?></p></h1>
+<h1><?php echo $mrp->getText('Intervenant(s) pour') ?>: <?php echo $contact['conNom']. ' '.$contact['conPrenom'].', '.$contact['conLocaliter']?></p></h1>
 
 <form>
 <table style="padding-bottom: 0px; margin-bottom: 15px;">
     <tr>
-        <td><td>Intervenant</td>
+        <td><td><?php echo $mrp->getText('Intervenant') ?></td>
         <td>
             <select id="interv">
-                <option value="aloIntA">Habituel</option>
-                <option value="aloIntB">Occasionnel</option>
-                <option value="aloIntC">Dépannage</option>
-                <option value="autres">Recherche</option>
+                <option value="aloIntA"><?php echo $mrp->getText('Habituel') ?></option>
+                <option value="aloIntB"><?php echo $mrp->getText('Occasionnel') ?></option>
+                <option value="aloIntC"><?php echo $mrp->getText('Dépannage') ?></option>
+                <option value="autres"><?php echo $mrp->getText('Recherche') ?></option>
             </select>
         </td>
         <td></td>
@@ -117,19 +117,22 @@ if(isset($_POST['Valider'])){
 <?php //$testData = $interTot->fetch(); ?>
 </form>
 <div id="detInterv"> </div><!-- tableau dans le fichier ajax.inter.php-->
-<h1>Interventions ouvertes pour le bénéficiaire <?php echo $contact['conNom']. ' '.$contact['conPrenom']; ?> </h1>
+<h1>
+    <?php echo $mrp->getText('Interventions ouvertes pour le bénéficiaire') ?> 
+    <?php echo $contact['conNom']. ' '.$contact['conPrenom']; ?> 
+</h1>
 <div id="intervention">
     <form method="post">
         <table>
             <tr>
-                <th>Intervenant</th>
-                <th>Date</th>
-                <th>Début</th>
-                <th>Fin</th>
-                <th>Type de service</th>
-                <th>Type d'aide</th>
-                <th>Commentaire</th>
-                <th>Subv.</th>
+                <th><?php echo $mrp->getText('Intervenant'); ?></th>
+                <th><?php echo $mrp->getText('Date'); ?></th>
+                <th><?php echo $mrp->getText('Début'); ?></th>
+                <th><?php echo $mrp->getText('Fin'); ?></th>
+                <th><?php echo $mrp->getText('Type de service'); ?></th>
+                <th><?php echo $mrp->getText('Type d aide'); ?></th>
+                <th><?php echo $mrp->getText('Commentaire'); ?></th>
+                <th><?php echo $mrp->getText('Subv'); ?>.</th>
                 <td></td>
             </tr>
             <tr>
@@ -179,22 +182,22 @@ if(isset($_POST['Valider'])){
         </table>
     </form>
 
-<h1>Interventions effectuées pour le bénéficiaire <?php echo $contact['conNom']. ' '.$contact['conPrenom'];?> </h1>
+<h1><?php echo $mrp->getText('Interventions effectuées pour le bénéficiaire') ?> <?php echo $contact['conNom']. ' '.$contact['conPrenom'];?> </h1>
 
 
 
     <form method="post">
         <table>
             <tr>
-                <th>Intervenant</th>
-                <th>Date</th>
-                <th>Début</th>
-                <th>Fin</th>
-                <th>Facturé</th>
-                <th>Type de service</th>
-                <th>Type d'aide</th>
-                <th>Commentaire</th>
-                <th>Subv.</th>
+                <th><?php echo $mrp->getText('Intervenant') ?></th>
+                <th><?php echo $mrp->getText('Date') ?></th>
+                <th><?php echo $mrp->getText('Début') ?></th>
+                <th><?php echo $mrp->getText('Fin') ?></th>
+                <th><?php echo $mrp->getText('Facturé') ?></th>
+                <th><?php echo $mrp->getText('Type de service') ?></th>
+                <th><?php echo $mrp->getText('Type d\'aide') ?></th>
+                <th><?php echo $mrp->getText('Commentaire') ?></th>
+                <th><?php echo $mrp->getText('Subv') ?>.</th>
                 <td></td>
             </tr>
 <?php while ($b = $historiqueFac->fetch()){?>
