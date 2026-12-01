@@ -195,7 +195,18 @@ function JourOuvrable($datedeb, $datefin)
     return $nb_jours;
 }
 
+function NbJours($datedeb, $datefin)
+{
+    if (empty($datedeb) || empty($datefin)) return 0;
 
+    $debut = new DateTime($datedeb);
+    $fin   = new DateTime($datefin);
+
+    if ($debut > $fin) return 0;
+
+    // +1 pour inclure le jour de début et le jour de fin
+    return $debut->diff($fin)->days + 1;
+}
 
 
 

@@ -23,6 +23,7 @@ inc/config.php
 inc/config-db.php
 inc/config-mrp.php
 .vscode/launch.json
+lang/de.csv
 
 # Synology
 @eaDir/

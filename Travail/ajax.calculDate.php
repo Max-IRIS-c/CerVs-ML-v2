@@ -7,7 +7,8 @@
     $str = $fin;
     if(isset($fin) AND isset($debut)) {
         if(preg_match($re,$str)){
-            $matches = JourOuvrable($debut, $fin);
+            //$matches = JourOuvrable($debut, $fin);
+            $matches = NbJours($debut, $fin);
         } 
         else $matches = "";
     }
