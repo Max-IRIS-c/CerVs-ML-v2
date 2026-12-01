@@ -16,6 +16,19 @@ $givenError = '';
 function old($name, $default = '') {
     return isset($_POST[$name]) ? htmlspecialchars($_POST[$name], ENT_QUOTES) : $default;
 }
+//fonction A REMPLACER
+function heureDiffDecimal2($debut, $fin)
+{
+    if (empty($debut) || empty($fin)) return null;
+
+    [$hd, $md] = array_map('intval', explode(':', $debut));
+    [$hf, $mf] = array_map('intval', explode(':', $fin));
+
+    $diff = ($hf * 60 + $mf) - ($hd * 60 + $md);
+    if ($diff < 0) $diff += 24 * 60; // fin le lendemain
+
+    return round($diff / 60, 2);
+}
 if(isset($_GET["lang"]) && !empty($_GET["lang"])){
     $mrp->setLanguage($_GET["lang"]);
 }
@@ -44,7 +57,7 @@ if (isset($_POST['valider'])) {
         $dateDebut = $_POST['dateTra'];
         $debut = $_POST['debut'];
         $fin = $_POST['fin'];
-        $total = heureDiffDecimal($_POST['debut'], $_POST['fin']);
+        $total = heureDiffDecimal2($_POST['debut'], $_POST['fin']);
         $ofasVal = !empty($_POST['ofas']) ? intval($_POST['ofas']) : null;
         $client = intOuNull($_POST['beneficiare'] ?? null);
         $statu = $_POST['statu'] ?? '';
