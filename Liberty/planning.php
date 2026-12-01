@@ -6,24 +6,18 @@
 	include('../fonctionReservation.php');
 	setlocale(LC_TIME, 'fra_fra');
 	
-	$selectedStart = $_GET['start'] ?? 'Y-m-d';
-	$selectedEnd = $_GET['end'] ?? 'Y-m-d';
+	$selectedStart = !empty($_GET['start']) ? $_GET['start'] : date('Y-m-d');
+	$selectedEnd   = !empty($_GET['end'])   ? $_GET['end']   : null;
 
 	if (!empty($_POST)) {
 		$start = new DateTime($_POST['debut']);
-		$end = new DateTime($_POST['fin']);
-	}else{
-		$start = new DateTime(Date($selectedStart));
-		$end = !empty($_GET) ? new DateTime($selectedEnd)
-							: new DateTime(date('Y-m-d', strtotime($start->format('Y-m-d') . " +10 weeks")));
-	}/*
-	else if(!empty($_GET)){
+		$end   = new DateTime($_POST['fin']);
+	} else {
 		$start = new DateTime($selectedStart);
-		$end = new DateTime($selectedEnd);
-	}else{		
-		$start = new DateTime(date('Y-m-d'));
-		$end = new DateTime(date('Y-m-d', strtotime($start->format('Y-m-d') . " +10 weeks")));
-	}*/
+		$end   = $selectedEnd
+			? new DateTime($selectedEnd)
+			: (clone $start)->modify('+10 weeks');
+	}
 	include('./planning-header.php');
 	
 	$allObjects = LocationObject::getAllCerebral();
