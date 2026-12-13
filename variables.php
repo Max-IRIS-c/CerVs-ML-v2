@@ -183,10 +183,10 @@ function JourOuvrable($datedeb, $datefin)
     $timestampcurr = mktime(0, 0, 0, $dated[1], $dated[2], $dated[0]);
     $timestampf = mktime(0, 0, 0, $datef[1], $datef[2], $datef[0]);
     while ($timestampcurr <= $timestampf) {
-
-        if ((date('w', $timestampcurr) != 0) && (date('w', $timestampcurr) != 6)) {
+        $nb_jours++;
+        /* if ((date('w', $timestampcurr) != 0) && (date('w', $timestampcurr) != 6)) {
             $nb_jours++;
-        }
+        } */
         $timestampcurr = mktime(0, 0, 0, date('m', $timestampcurr), (date('d', $timestampcurr) + 1), date('Y', $timestampcurr));
 
     }

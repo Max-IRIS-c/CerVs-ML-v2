@@ -19,19 +19,11 @@ $historique = $bdd->query("SELECT * FROM tblTravail
         <li class="textGauche"><a href="ajoutTravail.php"><?php echo $mrp->getText("Saisie séquences horaires") ?></a></li>
         <li class="textGauche"><a href="periode.php"><?php echo $mrp->getText("Saisie des absences (par jour(s))") ?></a></li>
         <li class="textGauche"><a href="decTravail.php"><?php echo $mrp->getText("Décompte employé(e)") ?> </a></li>
-	
         <?php 
-	if ($auth>=4)
-	{
-	?>
-	
-            <li class="textGauche"><a href="../gestionEmploye/gestion.php"><?php echo $mrp->getText("Gestion des employés") ?> </a></li>
-
-        <?php 
-	
-	}
-	?>
-
+            if ($auth>=4){
+                ?> <li class="textGauche"><a href="../gestionEmploye/gestion.php"><?php echo $mrp->getText("Gestion des employés") ?> </a></li> <?php 
+            }
+        ?>
     </ul>
 </nav>
 
@@ -57,7 +49,7 @@ $historique = $bdd->query("SELECT * FROM tblTravail
             <td><?php echo dateToUser($row['traDateFin']); ?></td>
             <td><?php echo HeureHhMm($row['traDebut']); ?></td>
             <td><?php echo HeureHhMm($row['traFin']); ?></td>
-            <td><?php echo HeureHhMm($row['traHeureTot']);; ?></td>
+            <td><?php echo HeureHhMm($row['traHeureTot']); ?></td>
             <td><?php echo $row['cat3Code']; ?></td>
             <td><?php echo $row['cat1Code']; ?></td>
             <td><?php echo $row['cat4Code']; ?></td>
