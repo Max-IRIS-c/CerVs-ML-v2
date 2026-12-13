@@ -179,22 +179,39 @@ doub.conNom as doubN, doub.conPrenom as doubP FROM tblParticipants
 
 					</td>
 					<td style="text-align: right;width:95mm;  border: 0; vertical-align: middle"> <?php
-							if(formaterDateFr($desActivite['actDebut'], 'm' === formaterDateFr($desActivite['actFin'], 'm'))){		
+							$debut = new DateTime($desActivite['actDebut']);
+							$fin   = new DateTime($desActivite['actFin']);
+
+							$titre = htmlspecialchars($desActivite['tActNom'] . ' ' . $desActivite['actNom']);
+
+							if ($debut->format('Y-m-d') === $fin->format('Y-m-d')) { // during one day
+								
+								$periode = 'du ' . formaterDateFr($desActivite['actDebut']);
+							} elseif ($debut->format('Y-m') === $fin->format('Y-m')) { // in the same month
+								$periode = 'du ' . formaterDateFr($desActivite['actDebut'], 'd') . ' au ' . formaterDateFr($desActivite['actFin']);
+							} else { // in different month
+								$periode = 'du ' . formaterDateFr($desActivite['actDebut']) . ' au ' . formaterDateFr($desActivite['actFin']);
+							}
+							echo '<strong>' . $titre . ' ' . $periode . '</strong>';
+
+
+
+
+							/*
+							if(formaterDateFr($desActivite['actDebut'], 'm'	) === formaterDateFr($desActivite['actFin'], 'm')){		
 								$Date1 = formaterDateFr($desActivite['actDebut'], 'd');
 							}else{
 								$Date1 = formaterDateFr($desActivite['actDebut']);		
 							}
 							$Date2 = formaterDateFr($desActivite['actFin']);
-							//$format1 = ("%d");
-							//$format2 = ("%d %B %G");
-							
-							if ($Date1 != $Date2) {
-								
+
+							if ($Date1 != $Date2) {		
 								echo '<strong>' . $desActivite['tActNom'] . ' ' . $desActivite['actNom'] . ' du ' . ($Date1) . ' au ' . ($Date2) . '</strong>';
 							} else {
 								echo '<strong>' . $desActivite['tActNom'] . ' ' . $desActivite['actNom'] . ' du ' . ($Date2) . '</strong>';
 								
-							} ?> </td>
+							} */
+						?> </td>
 				</tr>
 				<tr>
 					<td style="border-top:solid 1px; text-align: right; vertical-align: middle ">
