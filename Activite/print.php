@@ -315,7 +315,7 @@ doub.conNom as doubN, doub.conPrenom as doubP FROM tblParticipants
 				Merci à tous de votre compréhension. 
 			</strong>
 		</p>
-		<h1 style="font-size: 19px; margin-top: 5mm">Aller - <?php echo $Date1 ?></h1>
+		<h1 style="font-size: 19px; margin-top: 5mm">Aller - <?php echo formaterDateFr($desActivite['actDebut']) ?></h1>
 		<table>
 			<tr>
 				<td><strong style="font-size: 4mm;">
@@ -420,7 +420,7 @@ doub.conNom as doubN, doub.conPrenom as doubP FROM tblParticipants
 				</tr>
 			<? } ?>
 		</table>
-		<h1 style="font-size: 19px; margin-top: 1mm">Retour - <?php echo $Date2 ?></h1>
+		<h1 style="font-size: 19px; margin-top: 1mm">Retour - <?php echo formaterDateFr($desActivite['actFin']) ?></h1>
 		<table>
 
 			<tr>
