@@ -1,6 +1,6 @@
 <?php 
     include_once __DIR__ . '/src/dateFr.php'; 
-    //include __DIR__.'/Liberty/class/locationObject.php';
+    include __DIR__.'/Liberty/class/locationObject.php';
 ?><?php 
 
 global $formulaireNew;
@@ -32,9 +32,19 @@ include ("../inc/config.php");
 
 $formulaire = $formulaireNew;
 
-//$bus = LocationObject::getAllBus();
+function get_bus_list(){
+    $all_bus = LocationObject::getAllBus();
+    $busList = [];
+    $busList[0] = '->';
+    foreach ($all_bus as $bus) {
+        $busList[$bus->id] = $bus->name;
+    }
+    return $busList;
+}
 
-$bus = array (
+$bus = get_bus_list();
+
+/*$bus = array (
         0=> '->',
 		1=>'BUS Armony',
 		2=>'BUS Destiny',
@@ -56,7 +66,7 @@ $bus = array (
 		6=>'BUS(par)Peugeot',
 		7=>'BUS(par) Mercedes'
         */
-);
+//);
 $busActifs = $bus;
 
 function dateToUserJour($dateSql)

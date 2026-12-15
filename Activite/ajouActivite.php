@@ -25,9 +25,6 @@ if (isset($_POST['Valider']) OR isset($_POST['Ajout'])) {
         actCoResponsable, actLieu, actTheme, actCodeOfas,actCuisiniere,actInfirmier,actOfaCat,actOfasType )
         VALUES(:actNom,:actDebut,:actFin,:actDec,:actType,:actResponsable, :actCoresponsable, :actLieu, :actTheme, :Ofas,
         :actCuisinier,:actInfirmier, :catOfas, :typOfas )");
-
-
-
     $insert->execute(array(
         'actNom' => $_POST['Nom'],
         'actDebut' => dateOuNull($_POST['Debut']),

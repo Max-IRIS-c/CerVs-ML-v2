@@ -43,7 +43,11 @@ $aller3 = $bdd->query("SELECT * FROM tblAloFeuilleRout WHERE actId = $id AND bus
 $aller4 = $bdd->query("SELECT * FROM tblAloFeuilleRout WHERE actId = $id AND busId = 4 AND feuAller = 0 ORDER BY feuOrdre ASC");
 
 // Récupération des chauffeurs (ALLER)
-$Chauffeuraller1 = $bdd->query("SELECT * FROM tblchauffeur WHERE actId = $id AND busId = 1 AND feuAller = 0")->fetch();
+$Chauffeuraller1 = $bdd->query(
+    "SELECT * FROM tblchauffeur 
+    
+    WHERE actId = $id AND busId = 1 AND feuAller = 0"
+)->fetch();
 $Chauffeuraller2 = $bdd->query("SELECT * FROM tblchauffeur WHERE actId = $id AND busId = 2 AND feuAller = 0")->fetch();
 $Chauffeuraller3 = $bdd->query("SELECT * FROM tblchauffeur WHERE actId = $id AND busId = 3 AND feuAller = 0")->fetch();
 $Chauffeuraller4 = $bdd->query("SELECT * FROM tblchauffeur WHERE actId = $id AND busId = 4 AND feuAller = 0")->fetch();

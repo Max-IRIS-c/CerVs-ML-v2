@@ -152,7 +152,7 @@ if ($_GET['trajet'] == 0){?>
                                     echo '<option  value="' . $id . '">' . $nom . '</option>';
                                 }
                     }
-                        ?></select></td>
+                ?></select></td>
             </tr>
             <tr>
                 <td>Conducteur <input name="chauffeur"></td>
