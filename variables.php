@@ -1,6 +1,6 @@
 <?php 
     include_once __DIR__ . '/src/dateFr.php'; 
-    include __DIR__.'/Liberty/class/locationObject.php';
+    include_once __DIR__.'/Liberty/class/locationObject.php';
 ?><?php 
 
 global $formulaireNew;
