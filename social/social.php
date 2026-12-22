@@ -273,17 +273,17 @@ echo "<h1>" . $mrp->getText("Infos sociales pour") . ' ' . h($contact['conPrenom
         <!-- De quelle manière communiquer -->
         <tr>
             <th><?php echo $mrp->getText("De quelle manière communiquer") ?></th>
-            <th><?php echo $mrp->getText("Expression verbale : "); ?></th>
+            <th><?php echo $mrp->getText("Expression verbale"); ?> : </th>
             <th><?php TextBoxListeDeroulante4($infoSocial['socExpressionVerbal'], 1); ?></th>
         </tr>
         <tr>
             <td colspan="3" class="zoneTexte1"><?php echo nl2br(h($infoSocial['socExpresssion'])); ?></td>
         </tr>
         <!-- Activités peu appréciées, phobies -->
-        <tr><th colspan="3"><?php echo $mrp->getText("Activités peu appréciées, phobies") ?></th></tr>
+        <tr><th colspan="3"><?php echo $mrp->getText("Activités peu appréciées / phobies") ?></th></tr>
         <tr><td colspan="3" class="zoneTexte1"><?php echo nl2br(h($infoSocial['socAimePas'])); ?></td></tr>
         <!-- Passions, loisirs -->
-        <tr><th colspan="3"><?php echo $mrp->getText("Passion, loisirs") ?></th></tr>
+        <tr><th colspan="3"><?php echo $mrp->getText("Passion / loisirs") ?></th></tr>
         <tr><td colspan="3" class="zoneTexte1"><?php echo nl2br(h($infoSocial['socPassions'])); ?></td></tr>
         <!-- Fratrie -->
         <tr><th colspan="3"><?php echo $mrp->getText("Fratrie"); ?></th></tr>

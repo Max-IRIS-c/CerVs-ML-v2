@@ -37,7 +37,7 @@ if  (isset($_POST['ValiderPDF'])){
     <form method="post">
 <table style="margin: 0; padding-bottom: 0">
     <tr style="margin-bottom: 0">
-       <td><?php echo $mrp->getText(" Chercher selon marquage manuel ") ?><select Id="Marqueur" name="marqueur" >
+       <td><?php echo $mrp->getText("Chercher selon marquage manuel") ?><select Id="Marqueur" name="marqueur" >
                <option>-></option><?php ListeDeroulante($Marqueur, 'conMarquage', 'conMarquage') ?></select></td>
     </tr>
 </table>

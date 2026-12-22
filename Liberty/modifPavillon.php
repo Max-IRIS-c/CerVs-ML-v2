@@ -1,6 +1,6 @@
 <?php
 	include('../variables.php');
-	include('./class/locationObject.php');
+	include_once('./class/locationObject.php');
 	
 	$id = $_GET['Id'];
 	$error = false;

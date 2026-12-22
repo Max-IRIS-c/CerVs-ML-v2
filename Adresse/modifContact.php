@@ -367,7 +367,7 @@ include('verif.php');
                 <td><input disabled class="input100" value="<?php echo dateToUser($contact['conModif']) ?> "></td>
             </tr>
         </table>
-        <h2><?php echo $mrp->getText("Infos spécifiques accompagnant</h2") ?>>
+        <h2><?php echo $mrp->getText("Infos spécifiques accompagnant / intervenant") ?></h2>
         <table class="noMargin" style="border: solid 1px; width:100%;">  
             <tr>
                 <td><?php echo $mrp->getText("Disponible comme") ?> </td>
@@ -693,11 +693,11 @@ include('verif.php');
             <tr>
                 <th><?php echo $mrp->getText('Camps') ?></th>
                 <td><?php CheckBoxModif($contact['conCAMP'], 'Camps') ?></td>
-                <th>Aide au tiers <?php //echo $mrp->getText('École') ?></th>
+                <th><?php echo $mrp->getText('Aide au tiers') ?> <?php //echo $mrp->getText('École') ?></th>
                 <td><?php CheckBoxModif($contact['conReleveScolaire'], 'Ecole') ?></td>
             </tr>
             <tr>
-                <th>Court séjour</th>
+                <th><?php echo $mrp->getText('Court séjour') ?></th>
                 <td><?php CheckBoxModif($contact['conUat'], 'Uat'); ?></td>
             </tr>
             <?php /*tr>

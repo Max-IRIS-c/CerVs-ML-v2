@@ -2,8 +2,8 @@
 
 $pageNum = 34;
 
-include('../variables.php');
-include('./class/locationObject.php');
+include_once('../variables.php');
+include_once ('./class/locationObject.php');
 $givenId = $_GET['Id'] ? intval($_GET['Id']) : null;
 $locationObject = ($givenId && $givenId !== 0) ? new LocationObject($_GET['Id']) : null;
 include('../heade.php'); 

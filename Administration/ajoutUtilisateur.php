@@ -69,34 +69,34 @@ if(isset($_POST['submit'])) // Si le formulaire a été validé
 
 
 ?>
-<h1>Ajouter un utilisateur </h1><br />
-<p> les champs avec une * sont obligatoire </p>
+<h1><?= $mrp->getText("Ajouter un utilisateur") ?> </h1><br />
+<p><?= $mrp->getText("les champs avec une * sont obligatoires") ?> </p>
 <form name="add_user" method="post">
 <table>
 
 
 <tr>
-    <td><label for="Nom">Nom :* </label></td>
+    <td><label for="Nom"><?= $mrp->getText("Nom") ?> :* </label></td>
     <td><input  name="Nom" /></td>
 </tr>
 <tr>
-    <td><label for="Prenom">Prénom :* </label></td>
+    <td><label for="Prenom"><?= $mrp->getText("Prénom") ?> :* </label></td>
     <td><input name="Prenom"  /></td>
 </tr>
 <tr>
-    <td><label for="Login">login :* </label></td>
+    <td><label for="Login"><?= $mrp->getText("login") ?> :* </label></td>
     <td><input  name="Login" /></td>
 </tr>
 <tr>
-    <td><label for="utiPassword">Mot de passe :* </label></td>
+    <td><label for="utiPassword"><?= $mrp->getText("Mot de passe") ?> :* </label></td>
     <td><input type="password" name="utiPassword"  /></td>
 </tr>
 <tr>
-    <td><label for="utiPassword2">Confirmation du Mot de passe :* </label></td>
+    <td><label for="utiPassword2"><?= $mrp->getText("Confirmation du Mot de passe") ?> :* </label></td>
     <td><input type="password" name="utiPassword2"  /></td>
 </tr>
 <tr>
-    <td><label for="Autorisation">Autorisation : </label></td>
+    <td><label for="Autorisation"><?= $mrp->getText("Autorisation") ?> : </label></td>
     <td><select name="Autorisation">
 	<?php
         while ($a = $autorisation->fetch())
@@ -110,7 +110,7 @@ if(isset($_POST['submit'])) // Si le formulaire a été validé
     </select></td>
 </tr>
 <tr>
-    <td><label for="Fonction">Fonction : </label></td>
+    <td><label for="Fonction"><?= $mrp->getText("Fonction") ?> : </label></td>
     <td><select name="Fonction">
 	<?php
         while ($f = $fonction->fetch())
@@ -124,13 +124,13 @@ if(isset($_POST['submit'])) // Si le formulaire a été validé
     </select></td>
 </tr>
 <tr>
-    <td><label for="Taux">Taux d'activité : </label></td>
+    <td><label for="Taux"><?= $mrp->getText("Taux d'activité") ?> : </label></td>
     <td><input  class="input1" name="Taux" />%</td>
 </tr>
 <tr>
     <td>
-        <input type="submit" name="annuler"  value="Annuler" class="Annuler" />
-        <input type="submit" name="submit" value="Valider" class="Valider" />
+        <input type="submit" name="annuler" value="<?= $mrp->getText("Annuler") ?>" class="Annuler" />
+        <input type="submit" name="submit" value="<?= $mrp->getText("Valider") ?>" class="Valider" />
     </td>
 </tr>
 </table>

@@ -283,7 +283,7 @@ function renderContractRow($row, $id, $searchedParam, $types, $isEditing = false
     </ul>
 </nav>
 
-<h1>Contrats accompagnant pour <?= htmlspecialchars($contact['conPrenom'] . ' ' . $contact['conNom']) ?></h1>
+<h1><?= $mrp->getText('Contrats accompagnant') ?> <?= $mrp->getText('pour') ?> <?= htmlspecialchars($contact['conPrenom'] . ' ' . $contact['conNom']) ?></h1>
 
 <!-- Messages d'alerte -->
 <?php if ($errorPDFload): ?>
@@ -331,13 +331,13 @@ function renderContractRow($row, $id, $searchedParam, $types, $isEditing = false
 <table class="affichage">
     <thead>
         <tr>
-            <th>Année</th>
-            <th>Type</th>
-            <th>Salaire brut</th>
-            <th>Salaire chauffeur</th>
-            <th>Signé le</th>
-            <th>Actions</th>
-            <th>Contrat signé</th>
+            <th><?= $mrp->getText('Année') ?></th>
+            <th><?= $mrp->getText('Type') ?></th>
+            <th><?= $mrp->getText('Salaire brut') ?></th>
+            <th><?= $mrp->getText('Salaire chauffeur') ?></th>
+            <th><?= $mrp->getText('Signé le') ?></th>
+            <th><?= $mrp->getText('Actions') ?></th>
+            <th><?= $mrp->getText('Contrat signé') ?></th>
         </tr>
     </thead>
     <tbody>

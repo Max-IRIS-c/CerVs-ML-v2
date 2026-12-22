@@ -94,8 +94,8 @@ $contact = $contact->fetch();
 		<td><? echo HeureHhMm($row['intDebut']); ?></td>
 		<td><? echo HeureHhMm($row['intFin']); ?> </td>
 		<td class="input0"><? echo $row['intFacturable']; ?> </td>
-		<td><? echo $row['genSerNom']; ?>  </td>
-		<td><? echo $row['tServicesNom']; ?> </td>
+		<td><? echo $mrp->getText($row['genSerNom']); ?>  </td>
+		<td><? echo $mrp->getText($row['tServicesNom']); ?> </td>
 		<td class=> <?php
                         if ($row['intSubventioner'] == 1)
                             {echo '<INPUT  class="input0" disabled type="checkbox" name="Parent" value="1" checked>';}
@@ -103,7 +103,7 @@ $contact = $contact->fetch();
                             {echo '<INPUT class="input0" disabled type="checkbox" name="Parent" value="0" >';}
                ?></td>
 		<td><? echo $row['intCommentaire']; ?> </td>
-		<td><?php echo '<a href="modifIntervention.php?Id='.$row['intId'].'&searchedParam='.$searchedParam.'"> Modifier </a>';?></td>
+		<td><?php echo '<a href="modifIntervention.php?Id='.$row['intId'].'&searchedParam='.$searchedParam.'"> '. $mrp->getText("Modifier") .'</a>';?></td>
 	</tr>
 	<?php } ?>
 </table>

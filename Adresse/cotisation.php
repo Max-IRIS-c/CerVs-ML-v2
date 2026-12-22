@@ -101,7 +101,7 @@ header("location: cotisation.php?Id=".$id);
                 }
                 ?>
             </select> </td>
-        <th style="width: 100px;">Type </th>
+        <th style="width: 100px;"><?= $mrp->getText('type') ?></th>
 		<td><select name="type">
 		    <?php 
             while ($type = $contactType->fetch())
@@ -126,7 +126,7 @@ header("location: cotisation.php?Id=".$id);
 		<td ><input class="input100"  disabled  name="ADRESSE" value="<?php echo $TotCotisation[0] ;?>"></td>
 	</tr>
 	<tr>
-		<td colspan="4"><input  type="submit" name="ValiderContact" value="Valider" class="ValiderPetit"></td>
+		<td colspan="4"><input  type="submit" name="ValiderContact" value="<?= $mrp->getText('Valider') ?>" class="ValiderPetit"></td>
 	</tr>
 	    </form>  
 </table>
@@ -137,8 +137,8 @@ header("location: cotisation.php?Id=".$id);
 
 <table border="0">
 	<tr>
-		<th><?php echo $mrp->getText(' Date') ?> </th>		
-		<th><?php echo $mrp->getText(' Genre') ?></th>	
+		<th><?php echo $mrp->getText('Date') ?> </th>		
+		<th><?php echo $mrp->getText('Genre') ?></th>	
 		<th> <?php echo $mrp->getText('Source') ?></th>
 		<th> <?php echo $mrp->getText('Commentaire') ?></th>  
 		<th> <?php echo $mrp->getText('Montant') ?></th>   
@@ -180,7 +180,7 @@ header("location: cotisation.php?Id=".$id);
 		<td><input  class="input100" name="commentaire"></td>
 		<td><input class="input100"  name="valeur"></td>
 		<td><input  type="date" class="input100"  name="remercier" value=""></td>
-		<td><input type="submit" name="valider" value="valider" class="ValiderPetit"></td>
+		<td><input type="submit" name="valider" value="<?= $mrp->getText('valider') ?>" class="ValiderPetit"></td>
 
 	</form>
 

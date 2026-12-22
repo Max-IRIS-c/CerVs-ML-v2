@@ -10,28 +10,28 @@ LEFT JOIN tblContact on intBeneficiaire = conId WHERE intIntervenant = '$id' AND
 ?>
 <nav>
     <ul>
-        <li><?php echo '<a href="intervention.php?Id='.$id.'"> Retour  </a>';?></li>
+        <li><?php echo '<a href="intervention.php?Id='.$id.'"> '. $mrp->getText('Retour') .'</a>';?></li>
     </ul>
 </nav>
 
 
 
-<h1> Impression groupée des interventions  pour <?php echo $contact['conNom'].' '.$contact['conPrenom']?></h1>
+<h1><?= $mrp->getText('Impression groupée des interventions pour') ?> <?php echo $contact['conNom'].' '.$contact['conPrenom']?></h1>
 <table>
     <form method="POST" action=../Releve/print2.php target="_blank">
 
 
-        <td> Période du</td>
+        <td><?= $mrp->getText('Période du')?></td>
         <td><input type="date" name="debut" id="debute"></td>
-        <td> au</td>
+        <td><?= $mrp->getText('au')?></td>
         <td><input type="date" name="fin" id="fin"></td>
-        <td>Bénéficiaire</td>
+        <td><?= $mrp->getText('Bénéficiaire')?></td>
         <td><select name="beneficiaire">
                 <option>-></option>
                 <?php ListeDeroulante2($lstBeneficiaire,'conId','conNom','conPrenom')?></select></td>
 
         <td><input type="hidden" name="intervenenant" value="<? echo $id ?>">
-            <input type="submit" name="submit" value="Valider" class="Valider"</td>
+            <input type="submit" name="submit" class="Valider" value="<?= $mrp->getText('Valider')?>"></td>
     </form>
 </table>
 

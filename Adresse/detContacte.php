@@ -195,7 +195,7 @@ if (isset($_POST['Valider'])) // Si le formulaire a été validé
             <td><?php echo dateToUser($contact['conModif']) ?></td>
         </tr>
     </table>
-    <h2>Infos spécifiques accompagnant / intervenant</h2>
+    <h2><?php echo $mrp->getText("Infos spécifiques accompagnant / intervenant") ?></h2>
     <table class="noMargin" style="border: solid 1px; width:100%;">
         <tr>
             <td><?= $mrp->getText("Disponible comme") ?></td>
@@ -332,7 +332,7 @@ if (isset($_POST['Valider'])) // Si le formulaire a été validé
             <th><?php echo $mrp->getText("Association") ?></th>
             <td><?php CheckBox($contact['conAssociation']); ?></td>
         <tr>
-            <th><?php echo $mrp->getText("Ami, bienfaiteur") ?></th>
+            <th><?php echo $mrp->getText("Ami / bienfaiteur") ?></th>
             <td><?php CheckBox($contact['conInviAmi']); ?></td>
             <th><?php echo $mrp->getText("VIP") ?></th>
             <td><?php CheckBox($contact['conInviVip']); ?></td>
@@ -348,7 +348,7 @@ if (isset($_POST['Valider'])) // Si le formulaire a été validé
         <tr>
             <th><?php echo $mrp->getText("Client pavillons") ?></th>
             <td><?php CheckBox($contact['conClientPavillons']); ?></td>
-            <th>Client la parenthèse</th>
+            <th><?php echo $mrp->getText("Client") ?> la parenthèse</th>
             <td><?php CheckBox($contact['conClieLaPar']) ?></td>
         </tr>
 
@@ -475,7 +475,7 @@ if (isset($_POST['Valider'])) // Si le formulaire a été validé
             <td><?php CheckBox($contact['conReleveScolaire']) ?></td>
         </tr>
         <tr>
-            <th>Court séjour</th>
+            <th><?php echo $mrp->getText('Court séjour') ?></th>
             <td><?php CheckBox($contact['conUat']); ?></td>
         </tr>
     </table>
@@ -484,7 +484,7 @@ if (isset($_POST['Valider'])) // Si le formulaire a été validé
             <form method="POST" action="#">
                 <th><?php echo $mrp->getText('Marquage manuel') ?></th>
                 <td><input style="width: 20mm" name="Marquage" value="<?php echo $contact['conMarquage']; ?>">
-                <td colspan="2"><button type="submit" id="marquage" name="validation_marquage" value="validated">Valider marquage</button></td> 
+                <td colspan="2"><button type="submit" id="marquage" name="validation_marquage" value="validated"><?php echo $mrp->getText('Valider marquage') ?></button></td> 
             </form>
         </tr>
     </table>

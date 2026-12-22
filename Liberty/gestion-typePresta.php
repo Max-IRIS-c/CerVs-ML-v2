@@ -2,9 +2,9 @@
     include('../src/class/Db.class.php');
     include('./class/locationObject.php');
     $allTypePresta = LocationObject::getListOfTypePresta();
-    $prestaToUpdate = intval($_GET['prestaToUpdate']) !== 0 ? intval($_GET['prestaToUpdate']) : null;
-    $successUpdate = intval($_GET['success']) !== 0 ? $_GET['success'] : null;
-    $errorUpdate = intval($_GET['err']) !== 0 ? $_GET['err'] : null;
+    $prestaToUpdate = isset($_GET['prestaToUpdate']) && intval($_GET['prestaToUpdate']) !== 0 ? intval($_GET['prestaToUpdate']) : null;
+    $successUpdate = isset($_GET['success']) && intval($_GET['success']) !== 0 ? $_GET['success'] : null;
+    $errorUpdate = isset($_GET['err']) && intval($_GET['err']) !== 0 ? $_GET['err'] : null;
 
     /******** [CREATE & UPDATE presta] click sur bouton annuler  ****/
     if((isset($_POST['submit-presta']) && $_POST['submit-presta'] === 'cancel') || 
@@ -45,14 +45,14 @@
     ?> 
     <nav>
         <ul>
-            <li><a href="liberty.php">Objets en location</a></li>
+            <li><a href="liberty.php"><?= $mrp->getText('Objets en location') ?></a></li>
             <li><a href="Location.php"><?php echo $mrp->getText('Liste des locations') ?> </a></li>
-            <li><a href="planning.php"><?php echo $mrp->getText(' Planning') ?></a></li>
-            <li><a href="optionLocation.php"><?php echo $mrp->getText(' Options (pour contrats)') ?></a></li>
+            <li><a href="planning.php"><?php echo $mrp->getText('Planning') ?></a></li>
+            <li><a href="optionLocation.php"><?php echo $mrp->getText('Options (pour contrats)') ?></a></li>
         </ul>
     </nav>
-    <h1>Types de préstations</h1> 
-    <button id="add-presta-bt">Ajouter un nouveau type de prestations</button> 
+    <h1><?= $mrp->getText('Types de prestations') ?></h1> 
+    <button id="add-presta-bt"><?= $mrp->getText('Ajouter un nouveau type de prestations') ?></button> 
     <form id="add-presta"  method="post"> 
         <tr> 
             <input 
@@ -62,8 +62,8 @@
                 style="width: 50%;" 
             /> 
             <div> 
-                <button type="submit" name="submit-add-presta" value="validated" class="btnn green">Valider</button>
-                <button type="submit" name="submit-add-presta" value="cancel" class="btnn red">Annuler</button> 
+                <button type="submit" name="submit-add-presta" value="validated" class="btnn green"><?= $mrp->getText('Valider') ?> </button>
+                <button type="submit" name="submit-add-presta" value="cancel" class="btnn red"><?= $mrp->getText('Annuler') ?> </button> 
             </div>
         </tr>
     </form>
@@ -73,8 +73,8 @@
     ?>
     <table style="margin: auto;">
         <tr>
-            <th>Nom</th>
-            <th>Modifier</th>
+            <th><?= $mrp->getText('Nom') ?> </th>
+            <th><?= $mrp->getText('Modifier') ?> </th>
         </tr>
         <?php 
             foreach($allTypePresta as $presta){ 
@@ -90,16 +90,16 @@
                             </td>
                         <!-- text si prestaToUpdate pas initialisé -->
                         <?php } else { ?>
-                            <td><?php echo $newName ? $newName : $presta['nameTypePresta']; ?></td>
+                            <td><?php echo isset($newName) ? $newName : $presta['nameTypePresta']; ?></td>
                         <?php } ?>
                         <td>
                             <!-- boutons submit si prestaToUpdate initialisé -->
                             <?php if($prestaToUpdate && $prestaToUpdate === $idPresta){ ?>
-                                <button type="submit" name="submit-presta" value="update-presta">Valider</button>
-                                <button type="submit" name="submit-presta" value="cancel">Annuler</button>
+                                <button type="submit" name="submit-presta" value="update-presta"><?= $mrp->getText('Valider') ?> </button>
+                                <button type="submit" name="submit-presta" value="cancel"><?= $mrp->getText('Annuler') ?> </button>
                             <?php } else { ?>       
                             <!-- bouton "modifier" pour recharger la page avec prestaToUpdate initialisé -->
-                                <a href="./gestion-typePresta.php?prestaToUpdate=<?php echo $presta['idTypePresta'] ?>">Modifier</a>
+                                <a href="./gestion-typePresta.php?prestaToUpdate=<?php echo $presta['idTypePresta'] ?>"><?= $mrp->getText('Modifier') ?> </a>
                             <?php } ?>
                         </td>
                     </form>

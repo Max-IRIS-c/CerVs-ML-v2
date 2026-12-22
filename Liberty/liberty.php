@@ -11,10 +11,10 @@ $Pavillon = $bdd->query("SELECT logId,logNom FROM tblLogement WHERE actif = 1");
 <nav>
     <ul>
         <li><a href="Location.php"><?php echo $mrp->getText('Liste des locations') ?> </a></li>
-        <li><a href="planning.php"><?php echo $mrp->getText(' Planning') ?></a></li>
-        <li><a href="optionLocation.php"><?php echo $mrp->getText(' Options (pour contrats)') ?></a></li>
-        <li><a href="gestion-typePresta.php">Types de prestations</a></li>
-        <li><a href="gestion-payementModality.php">Modalités des prix</a></li>
+        <li><a href="planning.php"><?php echo $mrp->getText('Planning') ?></a></li>
+        <li><a href="optionLocation.php"><?php echo $mrp->getText('Options (pour contrats)') ?></a></li>
+        <li><a href="gestion-typePresta.php"><?php echo $mrp->getText('Types de prestations') ?> </a></li>
+        <li><a href="gestion-payementModality.php"><?php echo $mrp->getText('Modalités des prix') ?> </a></li>
     </ul>
 </nav>
 <h1> <?php echo $mrp->getText('Objets en location') ?></h1>

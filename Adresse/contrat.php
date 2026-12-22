@@ -300,10 +300,10 @@ function renderContractRow($row, $id, $searchedParam, $mrp, $isEditing = false) 
             ?>
             <form action="#" method="post">
                 <tr>
-                    <td><input style="width: 25mm" name="annee" placeholder="Année"></td>
+                    <td><input style="width: 25mm" name="annee" placeholder="<?= $mrp->getText('Année') ?>"></td>
                     <td><input class="input150" type="date" name="debut"></td>
                     <td><input class="input150" type="date" name="fin"></td>
-                    <td colspan="2"><input type="submit" value="Créer" name="Cree" class="ValiderPetit"></td>
+                    <td colspan="2"><input type="submit" value="<?= $mrp->getText('Créer') ?>" name="Cree" class="ValiderPetit"></td>
                     <td></td>
                 </tr>
             </form>

@@ -3,9 +3,9 @@
     include('./class/locationObject.php');
 
     $allPriceUnity = LocationObject::getListOfPriceUnity();
-    $unityToUpdate = intval($_GET['unityToUpdate']) !== 0 ? intval($_GET['unityToUpdate']) : null;
-    $successUpdate = intval($_GET['success']) !== 0 ? $_GET['success'] : null;
-    $errorUpdate = intval($_GET['err']) !== 0 ? $_GET['err'] : null;
+    $unityToUpdate = isset($_GET['unityToUpdate']) && intval($_GET['unityToUpdate']) !== 0 ? intval($_GET['unityToUpdate']) : null;
+    $successUpdate = isset($_GET['success']) && intval($_GET['success']) !== 0 ? $_GET['success'] : null;
+    $errorUpdate = isset($_GET['err']) && intval($_GET['err']) !== 0 ? $_GET['err'] : null;
 
     /******** [CREATE & UPDATE unity] click sur bouton annuler  ****/
     if((isset($_POST['submit-unity']) && $_POST['submit-unity'] === 'cancel') || 
@@ -46,15 +46,15 @@
     ?> 
     <nav>
         <ul>
-            <li><a href="liberty.php">Objets en location</a></li>
+            <li><a href="liberty.php"><?php echo $mrp->getText('Objets en location') ?></a></li>
             <li><a href="Location.php"><?php echo $mrp->getText('Liste des locations') ?> </a></li>
             <li><a href="planning.php"><?php echo $mrp->getText(' Planning') ?></a></li>
-            <li><a href="optionLocation.php"><?php echo $mrp->getText(' Options (pour contrats)') ?></a></li>
-            <li><a href="gestion-typePresta.php">Types de prestations</a></li>
+            <li><a href="optionLocation.php"><?php echo $mrp->getText('Options (pour contrats)') ?></a></li>
+            <li><a href="gestion-typePresta.php"><?php echo $mrp->getText('Types de prestations') ?></a></li>
         </ul>
     </nav>
-    <h1>Modalités des prix</h1> 
-    <button id="add-unity-bt">Ajouter un nouveau type de prestations</button> 
+    <h1><?php echo $mrp->getText('Modalités des prix') ?></h1> 
+    <button id="add-unity-bt"><?php echo $mrp->getText('Ajouter un nouveau type de prestations') ?></button> 
     <form id="add-unity"  method="post"> 
         <tr> 
             <input 
@@ -64,8 +64,8 @@
                 style="width: 50%;" 
             /> 
             <div> 
-                <button type="submit" name="submit-add-unity" value="validated" class="btnn green">Valider</button>
-                <button type="submit" name="submit-add-unity" value="cancel" class="btnn red">Annuler</button> 
+                <button type="submit" name="submit-add-unity" value="validated" class="btnn green"><?php echo $mrp->getText('Valider') ?></button>
+                <button type="submit" name="submit-add-unity" value="cancel" class="btnn red"><?php echo $mrp->getText('Annuler') ?></button> 
             </div>
         </tr>
     </form>
@@ -75,8 +75,8 @@
     ?>
     <table style="margin: auto;">
         <tr>
-            <th>Nom</th>
-            <th>Modifier</th>
+            <th><?php echo $mrp->getText('Nom') ?></th>
+            <th><?php echo $mrp->getText('Modifier') ?></th>
         </tr>
         <?php 
             foreach($allPriceUnity as $unity){ 
@@ -97,11 +97,11 @@
                         <td>
                             <!-- boutons submit si unityToUpdate initialisé -->
                             <?php if($unityToUpdate && $unityToUpdate === $idUnity){ ?>
-                                <button type="submit" name="submit-unity" value="update-unity">Valider</button>
-                                <button type="submit" name="submit-unity" value="cancel">Annuler</button>
+                                <button type="submit" name="submit-unity" value="update-unity"><?php echo $mrp->getText('Valider') ?></button>
+                                <button type="submit" name="submit-unity" value="cancel"><?php echo $mrp->getText('Annuler') ?></button>
                             <?php } else { ?>       
                             <!-- bouton "modifier" pour recharger la page avec unityToUpdate initialisé -->
-                                <a href="./gestion-payementModality.php?unityToUpdate=<?php echo $unity['uniId'] ?>">Modifier</a>
+                                <a href="./gestion-payementModality.php?unityToUpdate=<?php echo $unity['uniId'] ?>"><?php echo $mrp->getText('Modifier') ?></a>
                             <?php } ?>
                         </td>
                     </form>

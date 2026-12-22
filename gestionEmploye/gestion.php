@@ -20,31 +20,24 @@ $req = $bdd->query($sql);
 
 
 <div class="contenu">
-    <h1> Liste des employés</h1>
+    <h1><?= $mrp->getText("Liste des employés") ?></h1>
     <table border="0" class="affichage">
       <tr>
-        <th>Nom </th>
-        <th>Prénom </th>
-		<th>Login </th>
-		<th>Autorisation </th>
-        <th>  </th>        
+        <th><?= $mrp->getText("Nom") ?></th>
+        <th><?= $mrp->getText("Prénom") ?></th>
+		    <th><?= $mrp->getText("Login") ?></th>
+		    <th><?= $mrp->getText("Autorisation") ?></th>
+        <th></th>        
       </tr>
-	 
-
-<?php while($row = $req->fetch()) { ?>
-<tr>
-        <td><?php echo $row['empNom']; ?></td>
-        <td><?php echo $row['empPrenom']; ?></td> 
-		<td><?php echo $row['empLogin']; ?></td>
-		<td><?php echo $row['autNom']; ?></td> 
-		<td><?php echo '<a href="detUtilisateur.php?Id='.$row['empId'].'"> Détail</a>';?></td>
-	 
-		
- 
- 
- 
-</tr>
-<?php }   
+      <?php while($row = $req->fetch()) { ?>
+      <tr>
+          <td><?php echo $row['empNom']; ?></td>
+          <td><?php echo $row['empPrenom']; ?></td> 
+          <td><?php echo $row['empLogin']; ?></td>
+          <td><?php echo $row['autNom']; ?></td> 
+          <td><?php echo '<a href="detUtilisateur.php?Id='.$row['empId'].'">'.$mrp->getText("Détail").'</a>';?></td>
+      </tr>
+    <?php }   
 $req->closeCursor();   
 ?>
 </table>

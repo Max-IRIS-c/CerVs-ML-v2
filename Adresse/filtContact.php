@@ -56,7 +56,7 @@ include ('../heade.php');
             </tr>
 
                 <tr>
-                    <th colspan="2"><?php echo $mrp->getText("ACTIVITES") ?></th>
+                    <th colspan="2"><?php echo $mrp->getText("Activités") ?></th>
                     <th colspan="2"><?php echo $mrp->getText("SERVICES") ?></th>
                     <td></td>
                 </tr>
@@ -81,7 +81,7 @@ include ('../heade.php');
                 <tr>
                     <td></td>
                     <td></td>
-                    <th><?php echo $mrp->getText("Ecole") ?></th>
+                    <th><?php echo $mrp->getText("école") ?></th>
                     <td><input type="checkbox" name="conReleveScolaire" value="1"></td>
                 </tr>
                 <tr>
@@ -144,7 +144,7 @@ include ('../heade.php');
                 </td>
             </tr>
             <tr>
-                <th><?php echo $mrp->getText("Donateur") ?>r</th>
+                <th><?php echo $mrp->getText("Donateur") ?></th>
                 <td><input type="checkbox" name="conDonateur" value="1"></td>
             </tr>
 

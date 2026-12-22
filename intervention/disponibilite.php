@@ -29,16 +29,16 @@ $contact = $contact->fetch();
 
 <nav id="menu2">
     <ul>
-        <li><?php echo '<a href="../Adresse/detContacte.php?conId=' . $id.'&searchedParam='.$searchedParam.'"> Retour au contact</a>'; ?></li>
-        <li><?php echo '<a href="modifierDispo.php?Id=' . $id.'&searchedParam='.$searchedParam.'"> Modifier</a>'; ?></li>
+        <li><?php echo '<a href="../Adresse/detContacte.php?conId=' . $id.'&searchedParam='.$searchedParam.'"> '.$mrp->getText("Retour au contact").'</a>'; ?></li>
+        <li><?php echo '<a href="modifierDispo.php?Id=' . $id.'&searchedParam='.$searchedParam.'">'.$mrp->getText("Modifier").'</a>'; ?></li>
     </ul>
 </nav>
-<h1> Profil de l'intervenant(e) <?php echo $contact['conNom'] . ' ' . $contact['conPrenom'] ?> </h1>
+<h1> <?= $mrp->getText("Profil de l'intervenant(e)") ?> <?php echo $contact['conNom'] . ' ' . $contact['conPrenom'] ?> </h1>
 <table>
     <tr>
-        <th style="width: 80px;"> Région</th>
-        <th> Profil, expériences et compétences</th>
-        <th>Commentaires</th>
+        <th style="width: 80px;"> <?= $mrp->getText("Région") ?></th>
+        <th> <?= $mrp->getText("Profil") ?> / <?= $mrp->getText("expériences et compétences") ?></th>
+        <th><?= $mrp->getText("Commentaires") ?></th>
         <!--th> Région possible</th>
         <th> Région pour dépannage</th>
         <th> Références</th>

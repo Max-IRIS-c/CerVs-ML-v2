@@ -46,7 +46,7 @@ LEFT JOIN tblContact as doublure on tblParticipants.conIdD = doublure.conId
     <tr>
         <th><?php echo $mrp->getText("Thème"); ?> </th>
         <td colspan="2"><?php echo $activite['actTheme']?></td>
-        <th><?php echo $mrp->getText("Lieu "); ?></th>
+        <th><?php echo $mrp->getText("lieu"); ?></th>
         <td colspan="2"><?php echo $activite['actLieu']?></td>
     </tr>
         <td></td>

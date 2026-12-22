@@ -138,7 +138,7 @@ include('../heade.php');
             <th><?php echo $mrp->getText("Début") ?></th>
             <th><?php echo $mrp->getText("Fin") ?></th>
             <th><?php echo $mrp->getText("Nb. d'heures (en décimal)") ?></th>
-            <th><?php echo $mrp->getText("Commentaires, précisions") ?></th>
+            <th><?php echo $mrp->getText("Commentaires") ?>, <?php echo $mrp->getText("précisions") ?></th>
             <th><?php echo $mrp->getText("Bénévole") ?></th>
             <th><?php echo $mrp->getText("Honorifique") ?></th>
         </tr>
@@ -185,7 +185,7 @@ include('../heade.php');
                     ?>
                 </select>
             </td>
-            <td><input id="submit" type="submit" value="Valider" name="valider" class="ValiderPetit"></td>
+            <td><input id="submit" type="submit" value="<?= $mrp->getText("Valider") ?>" name="valider" class="ValiderPetit"></td>
         </tr>
     </table>
 </form>

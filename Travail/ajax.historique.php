@@ -26,7 +26,7 @@ $Resumer = $bdd ->query("SELECT MIN(traDebut), MAX(traFin), SUM(traHeureTot)
 $Resumer = $Resumer->fetch();
 
 ?>
-<h1> Résumé de la journée </h1>
+<h1><?= $mrp->getText("Résumé de la journée") ?></h1>
 <table class="affichage" border="0">
     <tr>
         <th><?= $mrp->getText("Séquence(s)") ?> </th>
@@ -47,9 +47,9 @@ $Resumer = $Resumer->fetch();
     <td><?php echo $row['conNom']. " ".$row['conPrenom']?></td>
             <td>
                 <?php if (isset ($row['traDateFin'])) {
-                    echo '<a href="modifPeriode.php?Id=' . $row['traId'] . '"> Modifier</a>';
+                    echo '<a href="modifPeriode.php?Id=' . $row['traId'] . '"> '. $mrp->getText("Modifier").'</a>';
                 } else {
-                    echo '<a href="modifTravail.php?Id=' . $row['traId'] . '"> Modifier</a>';
+                    echo '<a href="modifTravail.php?Id=' . $row['traId'] . '">'. $mrp->getText("Modifier"). '</a>';
                 } ?>
             </td>
 

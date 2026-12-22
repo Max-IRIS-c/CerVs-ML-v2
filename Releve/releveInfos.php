@@ -1,5 +1,7 @@
 <?php
     include "./../src/class/Db.class.php";
+    include "./../src/class/Mrp.class.php";
+
     $updateEnabled = $_GET['update'] ?? null;
     $idContact = intval($_GET['fkContact'] ?? 0) ? intval($_GET['fkContact']) : (intval($_POST['fkContact'] ?? 0) ? intval($_POST['fkContact']) : null);
     $searchedParam = ($_GET['searchedParam'] ?? null) ?: (($_POST['searchedParam'] ?? null) ?: null); 
@@ -31,11 +33,11 @@
 <nav>
     <ul>
         <li>
-            <?php echo '<a href="releve.php?Id='.$idContact.'&searchedParam='.$searchedParam.'"> Retour vers onglet Relève </a>';?>
+            <?php echo '<a href="releve.php?Id='.$idContact.'&searchedParam='.$searchedParam.'"> '.$mrp->getText("Retour vers onglet Relève").' </a>';?>
         </li>
     </ul>
 </nav>
-<h1>Informations du bénéficiaire </h1>
+<h1><?= $mrp->getText("Informations du bénéficiaire") ?></h1>
 <?php
     if($updateError === true){
         echo '<p id="error"> Il y a eu un soucis avec les nouvelles données.
@@ -50,10 +52,10 @@
     <input type="hidden" name="searchedParam" value="<?php echo $searchedParam; ?>"/>
     <table style="width: 100%;">
         <tr>
-            <th class="thh">Informations général</th>
-            <th class="thh">Besoins</th>
-            <th class="thh">Lieu et durée</th>
-            <th class="thh">Intervenants externes</th>
+            <th class="thh"><?= $mrp->getText("Informations général") ?></th>
+            <th class="thh"><?= $mrp->getText("Besoins") ?></th>
+            <th class="thh"><?= $mrp->getText("Lieu")?> <?= $mrp->getText("et")?> <?= $mrp->getText("durée") ?></th>
+            <th class="thh"><?= $mrp->getText("Intervenants externes") ?></th>
             <th class="thh"></th>
         </tr>
         <tr>
@@ -84,10 +86,10 @@
             <td style="padding: 10px;">
                 <?php 
                     if($updateEnabled === 'yes'){
-                        echo '<input type="submit" value="Valider" name="validateReleveInfosModif" value="Valider"/>'.' ' //validation du fomulaire d'update
-                              .'<a href="./releveInfos.php?update=false&fkContact='.$idContact.'&searchedParam='.$searchedParam.'">Annuler</a>'; // annuler formulaire d'update
+                        echo '<input type="submit" name="validateReleveInfosModif" value="'.$mrp->getText('Valider').'"/>'.' ' //validation du fomulaire d'update
+                              .'<a href="./releveInfos.php?update=false&fkContact='.$idContact.'&searchedParam='.$searchedParam.'">'. $mrp->getText('Annuler').'</a>'; // annuler formulaire d'update
                     }else{
-                        echo '<a id="modifier" href="./releveInfos.php?update=yes&fkContact='.$idContact.'&searchedParam='.$searchedParam.'">Modifier</a>';
+                        echo '<a id="modifier" href="./releveInfos.php?update=yes&fkContact='.$idContact.'&searchedParam='.$searchedParam.'">'. $mrp->getText('Modifier').'</a>';
                     }               
                 ?>                
             </td>       

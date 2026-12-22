@@ -37,7 +37,7 @@ $Client = $bdd->query("SELECT DISTINCT conId,conNom, locConId FROM tblLocation
 </nav>
 
     
-    <h1>Locations <? echo $pavillon['logNom'] ?? ''; ?> en cours </h1>
+    <h1><?= $mrp->getText('Locations') ?> <? echo $pavillon['logNom'] ?? ''; ?> <?= $mrp->getText('en cours') ?></h1>
 
 <table style="margin-top: 30px; " class="affichage">
     <tr>
@@ -81,7 +81,7 @@ $Client = $bdd->query("SELECT DISTINCT conId,conNom, locConId FROM tblLocation
                         }
                     }
                 ?>
-                <a href="<?=$linkToContract ?>" target="_blank"> Imprimer </a> 
+                <a href="<?=$linkToContract ?>" target="_blank"><?php echo $mrp->getText("Imprimer") ?></a> 
             </td>
         </tr>
 

@@ -76,7 +76,7 @@ if ( isset ($_POST['submit'])){
             <th><?php echo $mrp->getText("Date de fin (y.c)") ?></th>
             <th><?php echo $mrp->getText("Nb. de jour(s)") ?></th>
             <th><?php echo $mrp->getText("Statut") ?></th>
-            <th><?php echo $mrp->getText("Remarque(s") ?>)</th>
+            <th><?php echo $mrp->getText("Remarque(s)") ?></th>
 
         </tr>
         <tr>
@@ -89,8 +89,8 @@ if ( isset ($_POST['submit'])){
                 </select>
             </td>
             <td><textarea name="remarque"></textarea></td>
-            <td><input id="submit" type="submit" value="valider" name="submit" class="ValiderPetit"></td>
-            <td><input id="submit" type="submit" value="Annuler" name="Anuller" class="SuprimerrPetit"></td>
+            <td><input id="submit" type="submit" value="<?= $mrp->getText("valider") ?>" name="submit" class="ValiderPetit"></td>
+            <td><input id="submit" type="submit" value="<?= $mrp->getText("Annuler") ?>" name="Anuller" class="SuprimerrPetit"></td>
         </tr>
     </table>
 </form>

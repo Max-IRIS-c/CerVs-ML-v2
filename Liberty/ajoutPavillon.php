@@ -101,14 +101,14 @@ include('../heade.php');
             <td colspan="4"><input name="Nom"></td>
         </tr>
         <tr>
-            <th><?= $mrp->getText("Nombre de personne") ?></th>
+            <th><?= $mrp->getText("Nombre de personnes") ?></th>
             <td>min</td>
             <td><input name="nbrMin"></td>
             <td>max</td>
             <td><input name="nbrMax"></td>
         </tr>
         <tr>
-            <th>Prix nuitée</th>
+            <th><?= $mrp->getText("Prix nuitée") ?></th>
             <td><input name="Nuite"></td>
             <td>
                 <select name="uniteNuite">
@@ -117,7 +117,7 @@ include('../heade.php');
             </td>
         </tr>
         <tr>
-            <th>Prise en charge</th>
+            <th><?= $mrp->getText("Prise en charge") ?></th>
             <td><input name="PriseEnCharge"></td>
             <td>
                 <select name="unitePriseEnCharge">
@@ -126,7 +126,7 @@ include('../heade.php');
             </td>
         </tr>
         <tr>
-            <th>Entretien</th>
+            <th><?= $mrp->getText("Entretien") ?></th>
             <td><input name="Entretien"></td>
             <td>
                 <select name="uniteEntretien">
@@ -135,7 +135,7 @@ include('../heade.php');
             </td>
         </tr>
         <tr>
-            <th>Pension complète</th>
+            <th><?= $mrp->getText("Pension complète") ?></th>
             <td><input name="pensionComplete"></td>
             <td>
                 <select name="unitepensionComplete">
@@ -153,10 +153,10 @@ include('../heade.php');
         </tr>
         <tr>
             <td colspan="2">
-                <input type="submit" value="Valider" name="Valider" class="valider">
+                <input type="submit" value="<?= $mrp->getText("Valider") ?>" name="Valider" class="valider">
             </td>
             <td colspan="2">
-                <input type="submit" value="Annuler" name="Annuler" class="Annuler">
+                <input type="submit" value="<?= $mrp->getText("Annuler") ?>" name="Annuler" class="Annuler">
             </td>
         </tr>
     </form>

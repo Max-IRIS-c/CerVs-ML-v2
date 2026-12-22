@@ -357,7 +357,7 @@ echo "<h1>".$mrp->getText("Infos médicales")." ".$mrp->getText("pour") . ' ' . 
     </div>
     <?php if (($auth >= 3) Or ($auth == 1)) { ?>
         <form method="post">
-            <input type="submit" value="Edition" name="ModifMedication" class="valider">
+            <input type="submit" value="<?= $mrp->getText("Edition") ?>" name="ModifMedication" class="valider">
         </form>
     <?php } ?>
 </div>

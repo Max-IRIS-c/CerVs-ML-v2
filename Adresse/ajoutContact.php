@@ -395,7 +395,7 @@ include ('verif.php');
             <tr>
                 <th><?php echo $mrp->getText('Date de naissance') ?></th>
                 <td><input style="width:130px" name="Naissance" type="date" value=""></td>
-                <th>Numéro AVS</th>
+                <th><?php echo $mrp->getText('Numéro AVS') ?></th>
                 <td><input class="input100" name="Avs" id="Avs" value=""></td>
             </tr>
             <tr>
@@ -409,7 +409,7 @@ include ('verif.php');
                         <?php ListeDeroulante($Langues, 'lanId', 'lanNom') ?></select></td>
             </tr>
             <tr>
-                <th><?php echo $mrp->getText('Création du contac') ?>t</th>
+                <th><?php echo $mrp->getText('Création du contact') ?></th>
                 <td><input disabled class="input100" value="<?php echo date('d.m.y') ?>"></td>
                 <th><?php echo $mrp->getText('Modifié le') ?></th>
                 <td><input disabled class="input100" value="<?php echo date('d.m.y') ?>"></td>
@@ -540,7 +540,7 @@ include ('verif.php');
         </table>
         <table class="noMargin" style="border: solid 1px;">
             <tr>
-                <th><?php echo $mrp->getText(' Commentaire(s)') ?></th>
+                <th><?php echo $mrp->getText('Commentaire(s)') ?></th>
             </tr>
             <tr>
                 <td><textarea cols="67" rows="5" name="commentaire"></textarea></td>
@@ -596,7 +596,7 @@ include ('verif.php');
                 <td><input type="checkbox" value="1" name="Association"></td>
             </tr>
             <tr>
-                <th><?php echo $mrp->getText('Ami, bienfaiteur') ?></th>
+                <th><?php echo $mrp->getText('ami / bienfaiteur') ?></th>
                 <td><input type="checkbox" value="1" name="ami"></td>
                 <th>VIP</th>
                 <td><input type="checkbox" value="1" name="VIP"></td>

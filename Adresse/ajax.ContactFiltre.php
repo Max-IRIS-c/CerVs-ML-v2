@@ -34,9 +34,9 @@ Where conMarquage = '$marqueur' AND conStatu =1 ");
     <table style="margin: 0; padding-bottom: 0">
         <tr style="margin-bottom: 0">
 
-            <td><input type="submit" value="Exporter (CSV)" class="valider" name="Valider">  </td>
+            <td><input type="submit" value="<?= $mrp->getText('Exporter (CSV)') ?>" class="valider" name="Valider">  </td>
             <?php if ($nbr <= 50){?>
-            <td><input type="submit" value="Exporter (PDF)" class="valider" name="ValiderPDF">
+            <td><input type="submit" value="<?= $mrp->getText('Exporter (PDF)') ?>" class="valider" name="ValiderPDF">
 
             <?}?>
 
