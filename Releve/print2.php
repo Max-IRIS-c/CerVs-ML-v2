@@ -282,11 +282,11 @@ ob_start();
             </tr>
             <tr>
                 <td style="height: 15mm;">    </td>
-                <td><strong><i>Cette fiche est à retourner dûment signée, <br> au plus tard pour le 20 du mois au secrétariat <br> de l'association.</i></strong></td>
+                <td><strong><i>Cette fiche est à retourner dûment signée, <br> au plus tard pour le 1<sup>er</sup> du mois au secrétariat <br> de l'association.</i></strong></td>
             </tr>
             <tr>
                 <td></td>
-                <td><strong><i>Attention, pour les fiches retournées après le 20, <br>le salaire sera payé le mois suivant.</i></strong></td>
+                <td><strong><i>Attention, pour les fiches retournées après le 1<sup>er</sup>, <br>le salaire sera payé le mois suivant.</i></strong></td>
             </tr>
 
         </table>
