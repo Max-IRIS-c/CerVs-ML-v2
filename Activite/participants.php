@@ -58,7 +58,7 @@ LEFT JOIN tblContact as doublure on tblParticipants.conIdD = doublure.conId
         <td><?php
             $dateDebut = new DateTime($activite['actDebut']);       
             $dateFin = new DateTime($activite['actFin']);       
-            if ($dateDebut === $dateFin) {              
+            if ($dateDebut == $dateFin) {              
                 // Ex: "10 janvier 2026"                    
                 echo formaterDateFr($activite['actDebut']);
             } else {
