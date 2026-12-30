@@ -234,13 +234,27 @@ if (isset($_POST['valider'])) {
 
 <script src="../jquery-3.1.1.min.js"></script>
 <script>
-const handleOfasCode = data => {
-    $("#ofas").html(data);
-    $("#statu").val() === '2' ? $("#required-label").show() : $("#required-label").hide();
-};
+/*
+    const handleOfasCode = data => {
+        $("#ofas").html(data);
+        $("#statu").val() === '2' ? $("#required-label").show() : $("#required-label").hide();
+    };
+    $.get("ajax.ofas.php", handleOfasCode);
+    $("#statu").change(() => $.get("ajax.ofas.php", {statu: $("#statu").val()}, handleOfasCode));
+*/
+const ofasActuel = <?= (int)$travail['traCat1'] ?>;
+let ofasRequest = null;
 
-$.get("ajax.ofas.php", handleOfasCode);
-$("#statu").change(() => $.get("ajax.ofas.php", {statu: $("#statu").val()}, handleOfasCode));
+function chargerOfas() {
+    const statu = $("#statu").val();
+    if (ofasRequest) ofasRequest.abort();
+    $("#required-label").toggle(statu === '2');
+    ofasRequest = $.get("ajax.ofas.php", { statu: statu, selected: ofasActuel }, data => {
+        $("#ofas").html(data);
+    });
+}
+chargerOfas();
+$("#statu").change(chargerOfas);
 
 $.get("ajax.beneficiaireModif.php", data => $("#beneficiaire").html(data));
 $("#statu").change(() => $.get("ajax.beneficiaireModif.php", {statu: $("#statu").val()}, data => $("#beneficiaire").html(data)));

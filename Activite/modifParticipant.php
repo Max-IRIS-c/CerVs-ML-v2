@@ -16,13 +16,14 @@ FROM tblActivites
 WHERE actId = '$id' ");
 $activite = $activite->fetch();
 $lstAccompagnat = $bdd->query("SELECT conNom, conPrenom, conId FROM tblContact 
-    WHERE (conAccompagnant = 1 OR accompagnantParenthese = 1 OR intervenantParenthese = 1 OR accompagnantCerebral = 1) 
-    AND conSecondaire is NULL  AND conStatu =1 ORDER BY conNom, conPrenom");
+    WHERE (conAccompagnant = 1 OR accompagnantParenthese = 1 OR intervenantParenthese = 1 OR accompagnantCerebral = 1) AND (conSecondaire is NULL OR conSecondaire = 0) AND conStatu = 1 
+    ORDER BY conNom, conPrenom");
 $lstDoublure = $bdd->query("SELECT conNom, conPrenom, conId FROM tblContact 
-    WHERE (conAccompagnant = 1 OR accompagnantParenthese = 1 OR intervenantParenthese = 1 OR accompagnantCerebral = 1) 
-    AND conSecondaire is NULL AND conStatu =1 ORDER BY conNom, conPrenom");
-$lstParticipant = $bdd->query("SELECT conNom, conPrenom, conId FROM tblContact WHERE conHandicaper = 1 
-    AND conSecondaire is NULL AND conStatu =1 ORDER BY conNom, conPrenom");
+    WHERE (conAccompagnant = 1 OR accompagnantParenthese = 1 OR intervenantParenthese = 1 OR accompagnantCerebral = 1) AND (conSecondaire is NULL OR conSecondaire = 0) AND conStatu = 1
+    ORDER BY conNom, conPrenom");
+$lstParticipant = $bdd->query("SELECT conNom, conPrenom, conId FROM tblContact 
+    WHERE conHandicaper = 1 AND (conSecondaire is NULL OR conSecondaire = 0) AND conStatu = 1 
+    ORDER BY conNom, conPrenom");
 
 
 if (ISSET($_GET['statu']) && $_GET['statu'] == 'modif') {
